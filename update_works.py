@@ -26,6 +26,7 @@ MANUAL_WORKS_FILE = 'manual_works.json'
 MANUAL_RELEASE_FILE = 'manual_release.json'
 INDEX_FILE = 'index.md'
 RELEASE_ARTIST_NOCFFIE = 'nocffie'
+RELEASE_TAG_FILTER_EXCLUDE = frozenset({'nocffie'})
 RELEASE_ARTIST_DEFAULT = 'Kakuly'
 SIZE_EXEMPT_TAGS = frozenset({'album', 'ep'})
 RELEASE_BUNDLE_AUDIO_DAYS = 14
@@ -97,6 +98,11 @@ def normalize_release_artist(artist):
     if RELEASE_ARTIST_NOCFFIE.lower() in name.lower():
         return RELEASE_ARTIST_NOCFFIE
     return RELEASE_ARTIST_DEFAULT
+
+
+def release_item_tags(tags):
+    """Release の種類タグ行に出さないラベル（nocffie は 1 段目アーティストで絞る）。"""
+    return [t for t in tags if t not in RELEASE_TAG_FILTER_EXCLUDE]
 
 
 def load_json(path):
@@ -322,7 +328,7 @@ def process_nocffie_release_items(items):
         processed.append({
             "title": html.escape(raw_title),
             "video_id": v_id,
-            "tags": sorted({media_tag, 'nocffie'}),
+            "tags": sorted({media_tag}),
             "date": info['date'],
             "artist": RELEASE_ARTIST_NOCFFIE,
             "thumbnail": verify_thumbnail(v_id),
@@ -504,7 +510,8 @@ def render_video_item_html(
     bundle_anchor=False,
     bundle_hint='',
 ):
-    tags_attr = ','.join(work['tags'])
+    display_tags = release_item_tags(work['tags']) if release_artist_filter else work['tags']
+    tags_attr = ','.join(display_tags)
     size_class = f"size-{work['size']}"
     date_attr = work.get('date', '')
     extra = f' {extra_class}' if extra_class else ''
@@ -546,9 +553,9 @@ def render_video_item_html(
     if not release_artist_filter:
         content += f"  <p class='video-artist'>{work['artist']}</p>\n"
     content += f"  <p style='font-size:0.7rem; opacity:0.5; margin: 4px 0;'>{work['date']}</p>\n"
-    if work['tags']:
+    if display_tags:
         content += '  <div class="tag-container">\n'
-        for tag in work['tags']:
+        for tag in display_tags:
             content += f'    <span class="work-tag">{tag}</span>\n'
         content += '  </div>\n'
     content += '</div>\n\n'
@@ -559,7 +566,7 @@ def render_release_bundle_html(bundle, release_artist_filter=False):
     anchor = bundle['anchor']
     tracks = bundle['tracks']
     group = anchor.get('release_group') or work_key(anchor)
-    tags_attr = ','.join(anchor['tags'])
+    tags_attr = ','.join(release_item_tags(anchor['tags']))
     date_attr = anchor.get('date', '')
     track_count = len(tracks)
 
@@ -682,11 +689,15 @@ document.addEventListener('DOMContentLoaded', () => {{
     return parts.join(' ').replace(/\\s+/g, ' ').trim().toLowerCase();
   }}
 
+  function addTagFilterTag(t) {{
+    if (!t) return;
+    if (releaseArtistFilter && t === 'nocffie') return;
+    tags.add(t);
+  }}
+
   if (releaseArtistFilter) {{
     grid.querySelectorAll('.release-bundle').forEach(function (bundle) {{
-      (bundle.dataset.tags || '').split(',').filter(function (t) {{ return t; }}).forEach(function (t) {{
-        tags.add(t);
-      }});
+      (bundle.dataset.tags || '').split(',').filter(function (t) {{ return t; }}).forEach(addTagFilterTag);
     }});
   }}
 
@@ -698,7 +709,7 @@ document.addEventListener('DOMContentLoaded', () => {{
     artists.add(firstArtist);
     item.setAttribute('data-filter-artist', firstArtist);
     item.dataset.searchText = buildItemSearchText(item);
-    tagsData.split(',').filter(t => t).forEach(t => tags.add(t));
+    tagsData.split(',').filter(t => t).forEach(addTagFilterTag);
   }});
 
   if (searchInput) {{

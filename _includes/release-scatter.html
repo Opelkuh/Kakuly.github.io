@@ -213,6 +213,12 @@
     max-width: none;
   }
 
+  .release-bundle.is-expanded .release-bundle-anchor.video-item {
+    flex: 0 1 min(72vw, 248px);
+    width: min(72vw, 248px);
+    max-width: min(248px, 72vw);
+  }
+
   .release-canvas .grid-year-marker {
     font-size: clamp(1.5rem, 5vw, 1.85rem);
     letter-spacing: 0.08em;
@@ -245,6 +251,7 @@
   flex: 0 0 100%;
   width: 100%;
   max-width: 100%;
+  align-items: center;
 }
 
 .release-bundle-anchor.video-item {
@@ -252,6 +259,17 @@
   width: 100%;
   max-width: 100%;
   margin: 0;
+}
+
+.release-bundle.is-expanded .release-bundle-anchor.video-item {
+  flex: 0 1 clamp(168px, 20vw, 248px);
+  width: clamp(168px, 20vw, 248px);
+  max-width: min(248px, 72vw);
+  margin: 0 auto 4px;
+}
+
+.release-bundle.is-expanded .release-bundle-cover {
+  max-width: 100%;
 }
 
 .release-bundle-cover {

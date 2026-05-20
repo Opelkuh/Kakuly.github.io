@@ -53,7 +53,7 @@ permalink: /release/
   </div>
 </div>
 
-<div class="video-item size-min" data-tags="Audio,nocffie" data-artist="nocffie" data-release-date="2026-03-15">
+<div class="video-item size-min" data-tags="Audio" data-artist="nocffie" data-release-date="2026-03-15">
   <a href="https://www.youtube.com/watch?v=UHHfDhJJ2WU" target="_blank" class="video-link">
     <img src="https://i.ytimg.com/vi/UHHfDhJJ2WU/maxresdefault.jpg" data-video-id="UHHfDhJJ2WU" data-error-attempt="0" alt="nocffie - tell" class="video-thumbnail" loading="lazy" onerror="handleImageError(this, 'UHHfDhJJ2WU')">
   </a>
@@ -61,7 +61,6 @@ permalink: /release/
   <p style='font-size:0.7rem; opacity:0.5; margin: 4px 0;'>2026-03-15</p>
   <div class="tag-container">
     <span class="work-tag">Audio</span>
-    <span class="work-tag">nocffie</span>
   </div>
 </div>
 
@@ -921,13 +920,15 @@ document.addEventListener('DOMContentLoaded', () => {
     return parts.join(' ').replace(/\s+/g, ' ').trim().toLowerCase();
   }
 
-  if (releaseArtistFilter) {
-    grid.querySelectorAll('.release-bundle').forEach(function (bundle) {
-      (bundle.dataset.tags || '').split(',').filter(function (t) { return t; }).forEach(function (t) {
-        tags.add(t);
-      });
-    });
+  function addTagFilterTag(t) {
+    if (!t) return;
+    if (releaseArtistFilter && t === 'nocffie') return;
+    tags.add(t);
   }
+
+  grid.querySelectorAll('.release-bundle').forEach(function (bundle) {
+    (bundle.dataset.tags || '').split(',').filter(function (t) { return t; }).forEach(addTagFilterTag);
+  });
 
   items.forEach(item => {
     const artistData = item.dataset.artist || "Unknown";
@@ -937,7 +938,7 @@ document.addEventListener('DOMContentLoaded', () => {
     artists.add(firstArtist);
     item.setAttribute('data-filter-artist', firstArtist);
     item.dataset.searchText = buildItemSearchText(item);
-    tagsData.split(',').filter(t => t).forEach(t => tags.add(t));
+    tagsData.split(',').filter(t => t).forEach(addTagFilterTag);
   });
 
   if (searchInput) {
