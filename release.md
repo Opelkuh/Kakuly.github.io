@@ -926,9 +926,11 @@ document.addEventListener('DOMContentLoaded', () => {
     tags.add(t);
   }
 
-  grid.querySelectorAll('.release-bundle').forEach(function (bundle) {
-    (bundle.dataset.tags || '').split(',').filter(function (t) { return t; }).forEach(addTagFilterTag);
-  });
+  if (releaseArtistFilter) {
+    grid.querySelectorAll('.release-bundle').forEach(function (bundle) {
+      (bundle.dataset.tags || '').split(',').filter(function (t) { return t; }).forEach(addTagFilterTag);
+    });
+  }
 
   items.forEach(item => {
     const artistData = item.dataset.artist || "Unknown";

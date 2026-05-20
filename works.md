@@ -827,11 +827,15 @@ document.addEventListener('DOMContentLoaded', () => {
     return parts.join(' ').replace(/\s+/g, ' ').trim().toLowerCase();
   }
 
+  function addTagFilterTag(t) {
+    if (!t) return;
+    if (releaseArtistFilter && t === 'nocffie') return;
+    tags.add(t);
+  }
+
   if (releaseArtistFilter) {
     grid.querySelectorAll('.release-bundle').forEach(function (bundle) {
-      (bundle.dataset.tags || '').split(',').filter(function (t) { return t; }).forEach(function (t) {
-        tags.add(t);
-      });
+      (bundle.dataset.tags || '').split(',').filter(function (t) { return t; }).forEach(addTagFilterTag);
     });
   }
 
@@ -843,7 +847,7 @@ document.addEventListener('DOMContentLoaded', () => {
     artists.add(firstArtist);
     item.setAttribute('data-filter-artist', firstArtist);
     item.dataset.searchText = buildItemSearchText(item);
-    tagsData.split(',').filter(t => t).forEach(t => tags.add(t));
+    tagsData.split(',').filter(t => t).forEach(addTagFilterTag);
   });
 
   if (searchInput) {
