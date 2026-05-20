@@ -1,12 +1,49 @@
 [
   {
-    "id": "news_1769852051678",
-    "date": "2026-01-31",
-    "title": "pixiv fanboxにて有料記事を公開しました",
-    "content": "先日公開したEP「snowflaking」の裏話や歌詞について記事を書きました",
-    "url": "https://kakuly.fanbox.cc/posts/11132781",
-    "bg_img": "/assets/img/snowflaking_cover.png",
+    "id": "fanbox_11907610",
+    "date": "2026-05-15",
+    "title": "[日常1] M5 MacBook Airを買いました",
+    "content": "ご無沙汰しております。Kakulyです。 長らく色々なものに…",
+    "url": "https://kakuly.fanbox.cc/posts/11907610",
     "source": "fanbox",
-    "fanbox_post_id": "11132781"
+    "fanbox_post_id": "11907610",
+    "is_paid": true,
+    "fee_required": 500,
+    "bg_img": "/assets/img/news/11907610.jpg"
+  },
+  {
+    "id": "fanbox_11580379",
+    "date": "2026-03-18",
+    "title": "[感想2] Akari24 1st album - Finding My Pronunciation",
+    "content": "Akari24の1st album「Finding My P…",
+    "url": "https://kakuly.fanbox.cc/posts/11580379",
+    "source": "fanbox",
+    "fanbox_post_id": "11580379",
+    "is_paid": true,
+    "fee_required": 500,
+    "bg_img": "/assets/img/news/11580379.jpg"
+  },
+  {
+    "id": "fanbox_11571155",
+    "date": "2026-03-16",
+    "title": "[感想1] ハニカムベアー - 循環",
+    "content": "僕の大好きなアーティスト、大好きな楽曲です。 ハニカムベアー…",
+    "url": "https://kakuly.fanbox.cc/posts/11571155",
+    "source": "fanbox",
+    "fanbox_post_id": "11571155",
+    "is_paid": true,
+    "fee_required": 500
+  },
+  {
+    "id": "news_1769852051678",
+    "date": "2026-01-26",
+    "title": "[裏話1] EP \"snowflaking\" デモ, 没, 制作秘話など",
+    "content": "先日公開したEP「snowflaking」の裏話や歌詞につ…",
+    "url": "https://kakuly.fanbox.cc/posts/11132781",
+    "source": "fanbox",
+    "fanbox_post_id": "11132781",
+    "is_paid": true,
+    "fee_required": 500,
+    "bg_img": "/assets/img/snowflaking_cover.png"
   }
 ]

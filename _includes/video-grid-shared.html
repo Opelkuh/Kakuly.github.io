@@ -3,7 +3,7 @@ function seedGridScatterItems(items) {
   items.forEach(function (item, i) {
     if (item.dataset.scatterInit) return;
     var h = ((i + 1) * 2654435761) >>> 0;
-    var rot = ((h % 130) - 65) / 10;
+    var rot = ((h % 80) - 40) / 10;
     if (item.classList.contains('size-mid')) rot *= 0.85;
     else if (item.classList.contains('size-max')) rot *= 0.7;
     item.style.setProperty('--scatter-rot', rot + 'deg');
@@ -34,8 +34,29 @@ function updateReleaseYearMarkers() {
 
   var lastYear = null;
 
-  Array.from(grid.querySelectorAll('.video-item')).forEach(function (item) {
-    if (item.classList.contains('sort-hide')) return;
+  function releaseYearMarkerTargets() {
+    return Array.from(grid.children).filter(function (child) {
+      return (
+        child.classList.contains('video-item') ||
+        child.classList.contains('release-bundle')
+      );
+    });
+  }
+
+  var markerTargets = grid.classList.contains('release-scatter')
+    ? releaseYearMarkerTargets()
+    : Array.from(grid.querySelectorAll('.video-item')).filter(function (item) {
+        return !item.closest('.release-bundle-tracks');
+      });
+
+  markerTargets.forEach(function (child) {
+    if (child.classList.contains('sort-hide')) return;
+
+    var item =
+      child.classList.contains('release-bundle')
+        ? child.querySelector('.release-bundle-anchor')
+        : child;
+    if (!item || item.classList.contains('sort-hide')) return;
 
     var year = getItemYear(item);
     if (!year || year === lastYear) return;
@@ -53,7 +74,7 @@ function updateReleaseYearMarkers() {
       ((parseInt(year, 10) % 7) - 3) * 2.8 + 'deg'
     );
     heading.appendChild(label);
-    grid.insertBefore(heading, item);
+    grid.insertBefore(heading, child);
   });
 
   if (typeof syncReleaseNotebookBackground === 'function') {

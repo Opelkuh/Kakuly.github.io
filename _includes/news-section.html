@@ -11,11 +11,19 @@
       {% for item in news_items %}
       {% assign card_style = '' %}
       {% if item.bg_img %}
-      {% capture card_style %}style="background-image: url('{{ item.bg_img | relative_url }}'); background-size: cover; background-position: center; color: white; text-shadow: 0 0 5px rgba(0,0,0,0.8);"{% endcapture %}
+      {% if item.bg_img contains '://' %}
+      {% assign news_bg_url = item.bg_img %}
+      {% else %}
+      {% assign news_bg_url = item.bg_img | relative_url %}
+      {% endif %}
+      {% capture card_style %}style="background-image: url('{{ news_bg_url }}'); background-size: cover; background-position: center; color: white; text-shadow: 0 0 5px rgba(0,0,0,0.8);"{% endcapture %}
       {% endif %}
       <div class="news-card" role="button" tabindex="0" data-news-id="{{ item.id | escape }}" {% if item.url %}data-url="{{ item.url | escape }}"{% endif %} {{ card_style }}>
         <div class="news-card-date">{{ item.date }}</div>
         <div class="news-card-title">{{ item.title }}</div>
+        {% if item.content != blank %}
+        <div class="news-card-excerpt">{{ item.content }}</div>
+        {% endif %}
         <div class="news-card-content-hidden" id="news-content-{{ item.id | escape }}" hidden>{{ item.content | newline_to_br }}</div>
       </div>
       {% endfor %}
@@ -111,6 +119,18 @@
 .news-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
 .news-card-date { font-family: var(--font-sans); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.06em; opacity: 0.65; margin-bottom: 8px; }
 .news-card-title { font-family: var(--font-sans); font-size: 0.95rem; font-weight: 500; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.news-card-excerpt {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.45;
+  margin-top: 10px;
+  opacity: 0.85;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 .news-nav-btn {
   position: absolute;

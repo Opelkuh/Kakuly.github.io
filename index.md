@@ -291,7 +291,6 @@ title: Home
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
-    background-attachment: fixed;
     pointer-events: none;
   }
 
@@ -732,16 +731,27 @@ title: Home
   }
 
   .home-nocffie-band {
+    position: relative;
     isolation: isolate;
     min-height: 100vh;
     min-height: 100svh;
+    padding-bottom: clamp(48px, 8vh, 96px);
+    background-color: #0a0a0a;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    text-decoration-color: #ffffff !important;
+  }
+
+  .home-nocffie-band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
     background-image: url('/assets/img/nocffie-header02.png');
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-    text-decoration-color: #ffffff !important;
+    pointer-events: none;
   }
 
   .home-nocffie-band::after {
@@ -753,11 +763,17 @@ title: Home
     pointer-events: none;
   }
 
-  @media (max-width: 860px) {
-    .home-front-band::before {
-      background-attachment: scroll;
-    }
+  .home-nocffie-band .home-end-divider {
+    position: relative;
+    z-index: 1;
+    width: 50%;
+    margin: clamp(32px, 6vh, 56px) auto clamp(24px, 4vh, 48px);
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    opacity: 0.3;
+  }
 
+  @media (max-width: 860px) {
     .profile-name {
       font-size: clamp(3.75rem, 22vw, 5.5rem) !important;
       line-height: 0.9 !important;
@@ -831,9 +847,8 @@ title: Home
       </div>
     </div>
   </div>
+  <hr class="home-end-divider" aria-hidden="true">
 </div>
-
-<hr style="width: 50%; margin: 40px auto; border-top: 1px solid var(--text-color); opacity: 0.3;">
 
 
 

@@ -4,6 +4,7 @@
     "artist": "Kakuly, tato",
     "date": "2025-08-05",
     "tags": ["Album"],
+    "release_group": "direct_and_loop",
     "img": "/assets/img/direct_and_loop_cover.png",
     "url": "https://big-up.style/AwGSfnO9I3",
     "size": "mid"
@@ -13,6 +14,7 @@
     "artist": "Kakuly",
     "date": "2024-12-30",
     "tags": ["Album"],
+    "release_group": "everything",
     "img": "/assets/img/everything_cover.png",
     "url": "https://big-up.style/Rfjwgu1vFD",
     "size": "mid"
@@ -22,6 +24,7 @@
     "artist": "Kakuly",
     "date": "2025-12-26",
     "tags": ["EP"],
+    "release_group": "snowflaking",
     "img": "/assets/img/snowflaking_cover.png",
     "url": "https://big-up.style/21Wcz2jUF8",
     "size": "mid"

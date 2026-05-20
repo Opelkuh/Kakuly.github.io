@@ -15,6 +15,9 @@ import requests
 
 CONFIG_FILE = "fanbox_sync.json"
 NEWS_FILE = os.path.join("_data", "news.json")
+NEWS_IMG_DIR = os.path.join("assets", "img", "news")
+CONTENT_PAID_LEN = 30
+CONTENT_FREE_MAX = 100
 API_ROOT = "https://api.fanbox.cc"
 POST_ID_RE = re.compile(r"/posts/(\d+)")
 
@@ -35,24 +38,46 @@ def save_json(path: str, data: Any) -> None:
 
 def load_config() -> dict[str, Any]:
     cfg = load_json(CONFIG_FILE, {})
-    if not cfg.get("creator_id"):
-        raise SystemExit(f"{CONFIG_FILE} に creator_id がありません。")
+    if not fanbox_creator_id(cfg):
+        raise SystemExit(
+            f"{CONFIG_FILE} に creator_username（または creator_id）がありません。"
+        )
     return cfg
 
 
+def fanbox_creator_id(cfg: dict[str, Any]) -> str:
+    """Fanbox API の creatorId は数値 ID ではなく @ユーザー名。"""
+    return (cfg.get("creator_username") or cfg.get("creator_id") or "").strip()
+
+
 def api_headers(cfg: dict[str, Any]) -> dict[str, str]:
-    username = cfg.get("creator_username", "www")
-    origin = f"https://{username}.fanbox.cc"
     return {
         "Accept": "application/json, text/plain, */*",
-        "Origin": origin,
-        "Referer": f"{origin}/",
+        "Origin": "https://www.fanbox.cc",
+        "Referer": "https://www.fanbox.cc/",
         "User-Agent": "KakulyPortfolioFanboxSync/1.0",
     }
 
 
+from load_env import load_local_env
+
+
+def normalize_fanbox_session(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    value = raw.strip().strip('"').strip("'")
+    if value.upper().startswith("FANBOXSESSID="):
+        value = value.split("=", 1)[1].strip()
+    return value or None
+
+
 def fanbox_session() -> str | None:
-    return os.environ.get("FANBOXSESSID") or os.environ.get("FANBOX_SESSION_ID")
+    load_local_env()
+    for key in ("FANBOXSESSID", "FANBOXSSID", "FANBOX_SESSION_ID"):
+        value = normalize_fanbox_session(os.environ.get(key))
+        if value:
+            return value
+    return None
 
 
 def parse_post_id(url: str) -> str | None:
@@ -75,6 +100,115 @@ def strip_html(text: str) -> str:
     return unescape(text).strip()
 
 
+def normalize_plaintext(text: str) -> str:
+    text = strip_html(text)
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"\s+", " ", text.replace("\n", " ")).strip()
+    return text
+
+
+def truncate_preview(text: str, limit: int) -> str:
+    text = normalize_plaintext(text)
+    if len(text) <= limit:
+        return text
+    return text[:limit] + "…"
+
+
+def is_paid_post(post: dict[str, Any]) -> bool:
+    fee = post.get("feeRequired")
+    if fee is None:
+        return bool(post.get("isRestricted"))
+    if isinstance(fee, bool):
+        return fee
+    try:
+        return int(fee) > 0
+    except (TypeError, ValueError):
+        return bool(fee)
+
+
+def is_paid_item(item: dict[str, Any]) -> bool:
+    if "fee_required" in item:
+        return is_paid_post({"feeRequired": item["fee_required"]})
+    return bool(item.get("is_paid"))
+
+
+def format_post_content(post: dict[str, Any], raw_text: str | None = None) -> str:
+    text = strip_html(raw_text if raw_text is not None else str(post.get("excerpt") or ""))
+    if not text:
+        return ""
+    if is_paid_post(post):
+        return truncate_preview(text, CONTENT_PAID_LEN)
+    plain_len = len(normalize_plaintext(text))
+    if plain_len <= CONTENT_FREE_MAX:
+        return text
+    return truncate_preview(text, CONTENT_FREE_MAX)
+
+
+def format_item_content(item: dict[str, Any], raw_text: str | None = None) -> str:
+    source = raw_text if raw_text is not None else str(item.get("content") or "")
+    if is_paid_item(item):
+        return truncate_preview(source, CONTENT_PAID_LEN)
+    text = strip_html(source)
+    if not text:
+        return ""
+    if len(normalize_plaintext(text)) <= CONTENT_FREE_MAX:
+        return text
+    return truncate_preview(text, CONTENT_FREE_MAX)
+
+
+def cover_image_url(post: dict[str, Any]) -> str | None:
+    cover = post.get("cover")
+    if isinstance(cover, dict):
+        url = (cover.get("url") or "").strip()
+        if url:
+            return url
+    for key in ("coverImageUrl", "imageUrl"):
+        url = (post.get(key) or "").strip()
+        if url:
+            return url
+    return None
+
+
+def cover_extension(url: str) -> str:
+    path = url.split("?", 1)[0].lower()
+    if path.endswith(".png"):
+        return ".png"
+    if path.endswith(".webp"):
+        return ".webp"
+    if path.endswith(".gif"):
+        return ".gif"
+    return ".jpg"
+
+
+def download_cover_image(post_id: str, url: str) -> str | None:
+    os.makedirs(NEWS_IMG_DIR, exist_ok=True)
+    ext = cover_extension(url)
+    filename = f"{post_id}{ext}"
+    local_path = os.path.join(NEWS_IMG_DIR, filename)
+    web_path = f"/assets/img/news/{filename}"
+
+    if os.path.isfile(local_path) and os.path.getsize(local_path) > 0:
+        return web_path
+
+    try:
+        resp = requests.get(
+            url,
+            headers={
+                "Referer": "https://www.fanbox.cc/",
+                "User-Agent": api_headers({})["User-Agent"],
+            },
+            timeout=30,
+        )
+        resp.raise_for_status()
+    except requests.RequestException as exc:
+        print(f"  カバー画像の取得に失敗 ({post_id}): {exc}", file=sys.stderr)
+        return None
+
+    with open(local_path, "wb") as f:
+        f.write(resp.content)
+    return web_path
+
+
 def post_url(cfg: dict[str, Any], post_id: str) -> str:
     template = cfg.get("post_url_template") or (
         "https://{username}.fanbox.cc/posts/{post_id}"
@@ -85,25 +219,37 @@ def post_url(cfg: dict[str, Any], post_id: str) -> str:
     )
 
 
-def default_content(post: dict[str, Any]) -> str:
-    for key in ("excerpt", "title"):
-        value = strip_html(str(post.get(key) or ""))
-        if value:
-            return value
-    return ""
+def default_title(cfg: dict[str, Any]) -> str:
+    return cfg.get("default_title", "pixiv fanboxにて記事を公開しました")
+
+
+def post_title(cfg: dict[str, Any], post: dict[str, Any]) -> str:
+    title = strip_html(str(post.get("title") or ""))
+    return title or default_title(cfg)
 
 
 def fanbox_item_from_post(cfg: dict[str, Any], post: dict[str, Any]) -> dict[str, Any]:
     post_id = str(post["id"])
-    return {
+    paid = is_paid_post(post)
+    item: dict[str, Any] = {
         "id": f"fanbox_{post_id}",
         "date": iso_to_date(post.get("publishedDatetime", "")),
-        "title": cfg.get("default_title", "pixiv fanboxにて記事を公開しました"),
-        "content": default_content(post),
+        "title": post_title(cfg, post),
+        "content": format_post_content(post),
         "url": post_url(cfg, post_id),
         "source": "fanbox",
         "fanbox_post_id": post_id,
+        "is_paid": paid,
     }
+    fee = post.get("feeRequired")
+    if fee is not None:
+        item["fee_required"] = fee
+    cover_url = cover_image_url(post)
+    if cover_url:
+        bg_img = download_cover_image(post_id, cover_url)
+        if bg_img:
+            item["bg_img"] = bg_img
+    return item
 
 
 def merge_fanbox_posts(
@@ -134,12 +280,18 @@ def merge_fanbox_posts(
         if post_id in by_post_id:
             prev = by_post_id[post_id]
             merged = dict(post)
-            merged["title"] = prev.get("title") or merged["title"]
-            merged["content"] = prev.get("content") or merged["content"]
             if prev.get("bg_img"):
                 merged["bg_img"] = prev["bg_img"]
-            if prev.get("id") and not str(prev["id"]).startswith("fanbox_"):
-                merged["id"] = prev["id"]
+            prev_id = str(prev.get("id") or "")
+            if prev_id and not prev_id.startswith("fanbox_"):
+                merged["id"] = prev_id
+            if prev.get("source") == "manual" or prev.get("locked"):
+                if prev.get("title"):
+                    merged["title"] = prev["title"]
+                if prev.get("content"):
+                    merged["content"] = format_item_content(merged, str(prev["content"]))
+            elif prev_id and not prev_id.startswith("fanbox_") and prev.get("content"):
+                merged["content"] = format_item_content(merged, str(prev["content"]))
             by_post_id[post_id] = merged
         else:
             by_post_id[post_id] = post
@@ -153,7 +305,9 @@ def merge_fanbox_posts(
 def fetch_posts_via_api(cfg: dict[str, Any], session_id: str) -> list[dict[str, Any]]:
     headers = api_headers(cfg)
     headers["Cookie"] = f"FANBOXSESSID={session_id}"
-    creator_id = cfg["creator_id"]
+    creator_id = fanbox_creator_id(cfg)
+    if not creator_id:
+        raise RuntimeError("fanbox_sync.json に creator_username がありません。")
     max_posts = int(cfg.get("max_posts", 30))
 
     paginate_url = f"{API_ROOT}/post.paginateCreator"
@@ -216,7 +370,7 @@ def fetch_posts_via_rss(cfg: dict[str, Any], rss_url: str) -> list[dict[str, Any
         post_id = parse_post_id(link)
         if not post_id:
             continue
-        title = strip_html(item.findtext("title") or "")
+        rss_title = strip_html(item.findtext("title") or "")
         description = strip_html(
             item.findtext("description")
             or item.findtext("summary")
@@ -235,11 +389,12 @@ def fetch_posts_via_rss(cfg: dict[str, Any], rss_url: str) -> list[dict[str, Any
             {
                 "id": f"fanbox_{post_id}",
                 "date": date,
-                "title": cfg.get("default_title", "pixiv fanboxにて記事を公開しました"),
-                "content": description or title,
+                "title": rss_title or default_title(cfg),
+                "content": truncate_preview(description or rss_title, CONTENT_PAID_LEN),
                 "url": link or post_url(cfg, post_id),
                 "source": "fanbox",
                 "fanbox_post_id": post_id,
+                "is_paid": True,
             }
         )
     return posts
@@ -273,6 +428,14 @@ def main() -> int:
         fetched = fetch_fanbox_posts(cfg)
     except requests.HTTPError as exc:
         print(f"HTTP エラー: {exc}", file=sys.stderr)
+        if getattr(exc, "response", None) is not None and exc.response.status_code in (400, 401, 403):
+            print(
+                "FANBOX のセッションが無効の可能性があります。\n"
+                "https://kakuly.fanbox.cc にログイン → 開発者ツール → Application → "
+                "Cookies → fanbox.cc の FANBOXSESSID をコピーし、\n"
+                ".env に FANBOXSESSID=（値だけ）を設定してください。",
+                file=sys.stderr,
+            )
         return 1
     except requests.RequestException as exc:
         print(f"通信エラー: {exc}", file=sys.stderr)

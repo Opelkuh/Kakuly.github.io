@@ -1,10 +1,14 @@
 import os
 import json
-import math
 import requests
 import google.generativeai as genai
 import html
 import re
+from datetime import datetime, timedelta
+
+from load_env import load_local_env
+
+load_local_env()
 
 # --- 設定 ---
 API_KEY = os.environ.get('YOUTUBE_API_KEY', '')
@@ -14,6 +18,7 @@ GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
 WORKS_PLAYLIST_ID = 'PLH9mX0wDlDAou_YCjcU01Q3pR6cCRQPWS'
 RELEASE_PLAYLIST_ID = 'PLH9mX0wDlDAqZ8WMjS1uVJXpH3IiwTHGm'
 MV_PLAYLIST_ID = 'PLH9mX0wDlDApen7-p7jxmAkDd1tWV9eeI'
+NOCFFIE_RELEASE_PLAYLIST_ID = 'PL8XLHc2sACGrJxGKEbu1mI412aWGcLHTM'
 
 # ファイルパス
 CACHE_FILE = 'known_works.json'
@@ -23,6 +28,67 @@ INDEX_FILE = 'index.md'
 RELEASE_ARTIST_NOCFFIE = 'nocffie'
 RELEASE_ARTIST_DEFAULT = 'Kakuly'
 SIZE_EXEMPT_TAGS = frozenset({'album', 'ep'})
+RELEASE_BUNDLE_AUDIO_DAYS = 14
+
+WORK_TAG_CANONICAL = {
+    'mixing': 'Mixing',
+    'mix': 'Mixing',
+    'mixer': 'Mixing',
+    'ミックス': 'Mixing',
+    'mastering': 'Mastering',
+    'master': 'Mastering',
+    'マスタリング': 'Mastering',
+    'arrangement': 'Arrangement',
+    'arrange': 'Arrangement',
+    'arranger': 'Arrangement',
+    '編曲': 'Arrangement',
+    'music': 'Music',
+    'composer': 'Music',
+    '作曲': 'Music',
+    'lyrics': 'Lyrics',
+    'lyric': 'Lyrics',
+    '作詞': 'Lyrics',
+    'movie': 'Movie',
+    'mv': 'MV',
+    'remix': 'Remix',
+    'audio': 'Audio',
+}
+
+ALLOWED_WORK_TAGS = frozenset(WORK_TAG_CANONICAL.values())
+
+WORK_TAG_FALLBACK_PATTERNS = [
+    (r'\bremix\b', 'Remix'),
+    (r'リミックス', 'Remix'),
+    (r'\bmaster(?:ing)?\b', 'Mastering'),
+    (r'マスタリング', 'Mastering'),
+    (r'編曲', 'Arrangement'),
+    (r'\barrang(?:e|ement|er)\b', 'Arrangement'),
+    (r'作詞', 'Lyrics'),
+    (r'\blyric(?:s|ist)?\b', 'Lyrics'),
+    (r'作曲', 'Music'),
+    (r'\b(?:compose|composer|songwriter)\b', 'Music'),
+    (r'映像制作|video production|music video|pv\b|ＭＶ|mv\b', 'Movie'),
+    (r'\bmix(?:er|ing)?\b', 'Mixing'),
+    (r'ミックス', 'Mixing'),
+]
+
+WORK_TAG_GEMINI_PROMPT = """You assign role tags for music creator Kakuly's portfolio (Works page).
+
+Allowed tags ONLY (exact spelling):
+Mixing, Mastering, Arrangement, Music, Lyrics, Movie, Remix
+
+Rules:
+- Use Mixing for mix/mixer/ミックス — never use "Mix".
+- Use Movie only if Kakuly clearly did video production/editing (映像, MV制作, etc.).
+- Do NOT add Movie for ordinary "歌ってみた" covers unless description credits Kakuly for video.
+- Do NOT add Remix unless it is a remix credit (リミックス / remix by Kakuly).
+- Do NOT add Music/Lyrics unless Kakuly composed or wrote lyrics (not just featured artist).
+- Prefer fewer accurate tags over guessing.
+- Output comma-separated English tags only, or exactly "None".
+
+Title: {title}
+Description: {description}
+"""
 
 
 def normalize_release_artist(artist):
@@ -47,7 +113,46 @@ def save_json(path, data):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 KNOWN_WORKS = load_json(CACHE_FILE)
-if isinstance(KNOWN_WORKS, list): KNOWN_WORKS = {}
+if isinstance(KNOWN_WORKS, list):
+    KNOWN_WORKS = {}
+
+
+def normalize_work_tag(tag):
+    raw = (tag or '').strip()
+    if not raw:
+        return None
+    key = raw.lower().replace('_', ' ')
+    if key in WORK_TAG_CANONICAL:
+        return WORK_TAG_CANONICAL[key]
+    if raw in ALLOWED_WORK_TAGS:
+        return raw
+    return None
+
+
+def normalize_work_tags(tags):
+    out = []
+    for tag in tags or []:
+        canonical = normalize_work_tag(tag)
+        if canonical and canonical not in out:
+            out.append(canonical)
+    return sorted(out)
+
+
+def migrate_known_works_tags(store):
+    changed = False
+    for _vid, data in store.items():
+        if not isinstance(data, dict) or not data.get('tags'):
+            continue
+        fixed = normalize_work_tags(data['tags'])
+        if fixed != data['tags']:
+            data['tags'] = fixed
+            changed = True
+    if changed:
+        save_json(CACHE_FILE, store)
+    return store
+
+
+KNOWN_WORKS = migrate_known_works_tags(KNOWN_WORKS)
 
 # Gemini設定
 model = None
@@ -61,38 +166,63 @@ if GEMINI_API_KEY:
             except: continue
     except: model = None
 
+def infer_tags_from_text(title, description):
+    text = f"{title}\n{description}"
+    tags = []
+    for pattern, label in WORK_TAG_FALLBACK_PATTERNS:
+        if re.search(pattern, text, re.IGNORECASE) and label not in tags:
+            tags.append(label)
+    return normalize_work_tags(tags)
+
+
+def get_tags_from_gemini(title, description):
+    if not model:
+        return []
+    try:
+        prompt = WORK_TAG_GEMINI_PROMPT.format(
+            title=title[:300],
+            description=(description or '')[:500],
+        )
+        response = model.generate_content(prompt)
+        result = (response.text or '').strip()
+        if not result or result.lower() == 'none':
+            return []
+        raw = [t.strip() for t in result.split(',') if t.strip()]
+        return normalize_work_tags(raw)
+    except Exception:
+        return []
+
+
 def get_tags(video_id, title, description, auto_tag=None):
-    if auto_tag: return [auto_tag]
+    if auto_tag:
+        return normalize_work_tags([auto_tag]) or [auto_tag]
     if video_id in KNOWN_WORKS:
         cached = KNOWN_WORKS[video_id]
-        if isinstance(cached, dict) and cached.get("tags"): return cached["tags"]
-    tags = []
-    if model:
-        try:
-            prompt = f"Identify Kakuly's role in '{title}' and output English tags only, comma separated. Desc: {description[:200]}"
-            response = model.generate_content(prompt)
-            result = response.text.strip()
-            if result != "None": tags = [t.strip() for t in result.split(',')]
-        except: pass
-    if not tags:
-        l_lower = (title + "\n" + description).lower()
-        for pat, val in [('mix', 'Mix'), ('編曲', 'Arrangement'), ('master', 'Mastering'), ('movie', 'Movie'), ('music', 'Music'), ('作曲', 'Music'), ('lyric', 'Lyrics'), ('remix', 'Remix')]:
-            if pat in l_lower: tags.append(val)
-    
-    normalized_tags = []
-    for t in tags:
-        t_clean = t.strip()
-        if not t_clean: continue
-        if t_clean.lower() in ['lyric', 'lyrics']: t_clean = 'Lyrics'
-        elif t_clean.lower() == 'mv': t_clean = 'MV'
-        elif t_clean.lower() == 'audio': t_clean = 'Audio'
-        else: t_clean = t_clean.capitalize()
-        normalized_tags.append(t_clean)
-    
-    processed = sorted(list(set(normalized_tags)))
-    KNOWN_WORKS[video_id] = {"title": title, "tags": processed}
+        if isinstance(cached, dict) and cached.get('tags'):
+            tags = normalize_work_tags(cached['tags'])
+            if tags != cached['tags']:
+                cached['tags'] = tags
+                save_json(CACHE_FILE, KNOWN_WORKS)
+            return tags
+
+    heuristic = infer_tags_from_text(title, description)
+    ai_tags = get_tags_from_gemini(title, description)
+
+    if ai_tags and heuristic:
+        # AI 優先。ただしヒューリスティックで明確な Mixing/Mastering 等は補完。
+        tags = list(ai_tags)
+        for tag in heuristic:
+            if tag in ('Mixing', 'Mastering', 'Arrangement') and tag not in tags:
+                tags.append(tag)
+        tags = normalize_work_tags(tags)
+    elif ai_tags:
+        tags = ai_tags
+    else:
+        tags = heuristic
+
+    KNOWN_WORKS[video_id] = {'title': title, 'tags': tags}
     save_json(CACHE_FILE, KNOWN_WORKS)
-    return processed
+    return tags
 
 def get_video_details(video_ids):
     details = {}
@@ -118,45 +248,14 @@ def is_release_size_exempt(work):
     return bool(tags_lower & SIZE_EXEMPT_TAGS)
 
 
-def view_size_score(view_count):
-    return math.log10(max(0, int(view_count or 0)) + 1)
+RELEASE_UNIFORM_SIZE = 'min'
 
 
 def assign_release_sizes(works):
-    """Album / EP は manual の size を維持。YouTube は再生回数で min / mid / max。"""
-    eligible = [
-        w for w in works
-        if not is_release_size_exempt(w) and w.get('type') == 'youtube' and w.get('video_id')
-    ]
-    if not eligible:
-        return
+    """Release は一律サイズ（再生回数では変えない）。"""
+    for w in works:
+        w['size'] = RELEASE_UNIFORM_SIZE
 
-    scores = [view_size_score(w.get('view_count', 0)) for w in eligible]
-    if max(scores) <= 0:
-        for w in eligible:
-            w['size'] = 'min'
-        return
-
-    sorted_scores = sorted(scores)
-    n = len(sorted_scores)
-
-    def at_percentile(p):
-        if n == 1:
-            return sorted_scores[0]
-        idx = min(n - 1, max(0, int(round(p * (n - 1)))))
-        return sorted_scores[idx]
-
-    mid_cut = at_percentile(0.62)
-    max_cut = at_percentile(0.86)
-
-    for w in eligible:
-        score = view_size_score(w.get('view_count', 0))
-        if score >= max_cut and max_cut > mid_cut:
-            w['size'] = 'max'
-        elif score >= mid_cut and mid_cut > 0:
-            w['size'] = 'mid'
-        else:
-            w['size'] = 'min'
 
 def verify_thumbnail(video_id):
     for res in ['maxresdefault', 'hqdefault', 'mqdefault', 'default']:
@@ -182,6 +281,13 @@ def get_playlist_items(playlist_id):
         except: break
     return all_items
 
+def infer_release_media_tag(title):
+    text = (title or '').lower()
+    if re.search(r'\bmv\b|music video|official video|【mv】|ＭＶ', text, re.I):
+        return 'MV'
+    return 'Audio'
+
+
 def process_items(items, auto_tag=None):
     video_ids = [item['snippet']['resourceId']['videoId'] for item in items]
     details = get_video_details(video_ids)
@@ -202,6 +308,40 @@ def process_items(items, auto_tag=None):
         })
     return processed
 
+
+def process_nocffie_release_items(items):
+    """nocffie 用 Release プレイリスト（Works のタグキャッシュは使わない）。"""
+    video_ids = [item['snippet']['resourceId']['videoId'] for item in items]
+    details = get_video_details(video_ids)
+    processed = []
+    for item in items:
+        v_id = item['snippet']['resourceId']['videoId']
+        raw_title = item['snippet']['title']
+        info = details.get(v_id, {"date": item['snippet']['publishedAt'][:10], "channel": "Unknown"})
+        media_tag = infer_release_media_tag(raw_title)
+        processed.append({
+            "title": html.escape(raw_title),
+            "video_id": v_id,
+            "tags": sorted({media_tag, 'nocffie'}),
+            "date": info['date'],
+            "artist": RELEASE_ARTIST_NOCFFIE,
+            "thumbnail": verify_thumbnail(v_id),
+            "type": "youtube",
+            "view_count": info.get('view_count', 0),
+            "size": "min",
+        })
+    return processed
+
+
+def merge_release_youtube_items(*groups):
+    by_video = {}
+    for group in groups:
+        for work in group:
+            vid = work.get('video_id')
+            if vid:
+                by_video[vid] = work
+    return list(by_video.values())
+
 def update_markdown():
     if not API_KEY or 'YOUR' in API_KEY:
         print('WARNING: YOUTUBE_API_KEY not set — skipping works.md / release.md update.')
@@ -213,7 +353,11 @@ def update_markdown():
     release_yt = process_items(get_playlist_items(RELEASE_PLAYLIST_ID), auto_tag="Audio")
     print(f"Fetching Release (MV): {MV_PLAYLIST_ID}")
     mv_yt = process_items(get_playlist_items(MV_PLAYLIST_ID), auto_tag="MV")
-    
+    print(f"Fetching Release (nocffie): {NOCFFIE_RELEASE_PLAYLIST_ID}")
+    nocffie_yt = process_nocffie_release_items(
+        get_playlist_items(NOCFFIE_RELEASE_PLAYLIST_ID)
+    )
+
     def format_manual(data, default_artist="Kakuly"):
         formatted = []
         for d in data:
@@ -226,27 +370,38 @@ def update_markdown():
                 "thumbnail": d.get('img') or d.get('image', ''),
                 "url": d.get('url', '#'),
                 "type": "manual",
-                "size": d.get('size', 'min')
+                "size": d.get('size', 'min'),
+                "release_group": d.get('release_group', ''),
             })
         return formatted
 
     works_all = sorted(works_yt + format_manual(load_json(MANUAL_WORKS_FILE)), key=lambda x: x['date'], reverse=True)
-    release_all = sorted(release_yt + mv_yt + format_manual(load_json(MANUAL_RELEASE_FILE)), key=lambda x: x['date'], reverse=True)
+    release_yt_all = merge_release_youtube_items(release_yt, mv_yt, nocffie_yt)
+    release_all = sorted(
+        release_yt_all + format_manual(load_json(MANUAL_RELEASE_FILE)),
+        key=lambda x: x['date'],
+        reverse=True,
+    )
     for work in release_all:
-        work['artist'] = normalize_release_artist(work['artist'])
+        if work.get('type') == 'youtube' and 'nocffie' in work_tags_lower(work):
+            work['artist'] = RELEASE_ARTIST_NOCFFIE
+        else:
+            work['artist'] = normalize_release_artist(work['artist'])
     assign_release_sizes(release_all)
-
-    yt_count = len(release_yt) + len(mv_yt)
-    if yt_count == 0:
-        print('WARNING: No YouTube release items fetched — skipping markdown update.')
-        return
 
     pages = [
         {"file": "works.md", "title": "Works", "data": works_all, "permalink": "/works/", "show_artist": False, "release_artist_filter": False},
-        {"file": "release.md", "title": "Releases", "data": release_all, "permalink": "/release/", "show_artist": True, "release_artist_filter": True}
+        {"file": "release.md", "title": "Releases", "data": release_all, "permalink": "/release/", "show_artist": True, "release_artist_filter": True},
     ]
 
+    updated_any = False
     for p in pages:
+        if p['file'] == 'release.md' and not release_yt_all:
+            print('WARNING: No YouTube release items fetched — skipping release.md update.')
+            continue
+        if p['file'] == 'works.md' and not works_all:
+            print('WARNING: No Works items fetched — skipping works.md update.')
+            continue
         content = generate_page_content(
             p['title'],
             p['data'],
@@ -254,8 +409,185 @@ def update_markdown():
             p['show_artist'],
             p.get('release_artist_filter', False),
         )
-        with open(p['file'], 'w', encoding='utf-8') as f: f.write(content)
+        with open(p['file'], 'w', encoding='utf-8') as f:
+            f.write(content)
+        print(f"Updated {p['file']} ({len(p['data'])} items)")
+        updated_any = True
 
+    if not updated_any:
+        print('WARNING: No markdown files updated.')
+
+
+def work_key(work):
+    if work.get('video_id'):
+        return f"yt_{work['video_id']}"
+    return f"manual_{work.get('date', '')}_{work.get('title', '')[:48]}"
+
+
+def work_tags_lower(work):
+    return {t.strip().lower() for t in work.get('tags', [])}
+
+
+def parse_release_date(value):
+    try:
+        return datetime.strptime((value or '')[:10], '%Y-%m-%d').date()
+    except ValueError:
+        return None
+
+
+def is_album_ep_anchor(work):
+    if work.get('type') != 'manual':
+        return False
+    return bool(work_tags_lower(work) & SIZE_EXEMPT_TAGS)
+
+
+def is_bundle_audio_track(work):
+    tags = work_tags_lower(work)
+    if 'audio' not in tags:
+        return False
+    if tags & SIZE_EXEMPT_TAGS:
+        return False
+    return True
+
+
+def find_bundle_tracks(anchor, release_all):
+    anchor_date = parse_release_date(anchor.get('date'))
+    if not anchor_date:
+        return []
+    artist = normalize_release_artist(anchor.get('artist'))
+    window_end = anchor_date + timedelta(days=RELEASE_BUNDLE_AUDIO_DAYS)
+    window_start = anchor_date - timedelta(days=1)
+    tracks = []
+    for work in release_all:
+        if work is anchor or not is_bundle_audio_track(work):
+            continue
+        if normalize_release_artist(work.get('artist')) != artist:
+            continue
+        work_date = parse_release_date(work.get('date'))
+        if not work_date or work_date < window_start or work_date > window_end:
+            continue
+        tracks.append(work)
+    tracks.sort(key=lambda w: w.get('date', ''), reverse=True)
+    return tracks
+
+
+def build_release_display(release_all):
+    anchors = [w for w in release_all if is_album_ep_anchor(w)]
+    bundled_track_keys = set()
+    bundle_by_anchor_key = {}
+
+    for anchor in anchors:
+        tracks = find_bundle_tracks(anchor, release_all)
+        if not tracks:
+            continue
+        key = work_key(anchor)
+        bundle_by_anchor_key[key] = {'anchor': anchor, 'tracks': tracks}
+        bundled_track_keys.update(work_key(t) for t in tracks)
+
+    display = []
+    for work in release_all:
+        key = work_key(work)
+        if key in bundled_track_keys:
+            continue
+        bundle = bundle_by_anchor_key.get(key)
+        if bundle:
+            display.append(('bundle', bundle))
+            continue
+        display.append(('item', work))
+    return display
+
+
+def render_video_item_html(
+    work,
+    release_artist_filter=False,
+    extra_class='',
+    bundle_anchor=False,
+    bundle_hint='',
+):
+    tags_attr = ','.join(work['tags'])
+    size_class = f"size-{work['size']}"
+    date_attr = work.get('date', '')
+    extra = f' {extra_class}' if extra_class else ''
+    content = (
+        f'<div class="video-item {size_class}{extra}" data-tags="{tags_attr}" '
+        f'data-artist="{work["artist"]}" data-release-date="{date_attr}">\n'
+    )
+    if work['type'] == 'youtube':
+        content += f'  <a href="https://www.youtube.com/watch?v={work["video_id"]}" target="_blank" class="video-link">\n'
+        content += (
+            f'    <img src="{work["thumbnail"]}" data-video-id="{work["video_id"]}" '
+            f'data-error-attempt="0" alt="{work["title"]}" class="video-thumbnail" loading="lazy" '
+            f'onerror="handleImageError(this, \'{work["video_id"]}\')">\n'
+        )
+        content += '  </a>\n'
+    elif bundle_anchor:
+        content += '  <div class="release-bundle-cover">\n'
+        content += '    <button type="button" class="video-link release-bundle-toggle" aria-expanded="false">\n'
+        content += (
+            f'      <img src="{work["thumbnail"]}" alt="{work["title"]}" '
+            f'class="video-thumbnail" loading="lazy">\n'
+        )
+        content += '    </button>\n'
+        if bundle_hint:
+            content += f'    <p class="release-bundle-hint">{bundle_hint}</p>\n'
+        content += '  </div>\n'
+        content += (
+            f'  <a href="{work["url"]}" class="release-bundle-store" target="_blank" rel="noopener">'
+            f'配信ページ ↗</a>\n'
+        )
+    else:
+        content += f'  <a href="{work["url"]}" target="_blank" class="video-link">\n'
+        content += (
+            f'    <img src="{work["thumbnail"]}" alt="{work["title"]}" '
+            f'class="video-thumbnail" loading="lazy">\n'
+        )
+        content += '  </a>\n'
+    content += f"  <h3 class='video-title'>{work['title']}</h3>\n"
+    if not release_artist_filter:
+        content += f"  <p class='video-artist'>{work['artist']}</p>\n"
+    content += f"  <p style='font-size:0.7rem; opacity:0.5; margin: 4px 0;'>{work['date']}</p>\n"
+    if work['tags']:
+        content += '  <div class="tag-container">\n'
+        for tag in work['tags']:
+            content += f'    <span class="work-tag">{tag}</span>\n'
+        content += '  </div>\n'
+    content += '</div>\n\n'
+    return content
+
+
+def render_release_bundle_html(bundle, release_artist_filter=False):
+    anchor = bundle['anchor']
+    tracks = bundle['tracks']
+    group = anchor.get('release_group') or work_key(anchor)
+    tags_attr = ','.join(anchor['tags'])
+    date_attr = anchor.get('date', '')
+    track_count = len(tracks)
+
+    content = (
+        f'<div class="release-bundle" data-release-group="{html.escape(group, quote=True)}" '
+        f'data-tags="{tags_attr}" data-artist="{anchor["artist"]}" '
+        f'data-release-date="{date_attr}" data-track-count="{track_count}">\n'
+    )
+    hint = f'タップで全{track_count}曲を表示'
+    content += render_video_item_html(
+        anchor,
+        release_artist_filter,
+        extra_class='release-bundle-anchor',
+        bundle_anchor=True,
+        bundle_hint=hint,
+    )
+    content += (
+        f'  <div class="release-bundle-tracks-outer" id="release-bundle-tracks-'
+        f'{html.escape(group, quote=True)}" aria-hidden="true">\n'
+        '    <div class="release-bundle-tracks-inner">\n'
+        '      <div class="release-bundle-tracks">\n'
+    )
+    for track in tracks:
+        for line in render_video_item_html(track, release_artist_filter).splitlines(True):
+            content += '      ' + line
+    content += '      </div>\n    </div>\n  </div>\n'
+    content += '</div>\n\n'
+    return content
 
 
 def generate_page_content(title, works_data, permalink, show_artist, release_artist_filter=False):
@@ -277,28 +609,16 @@ def generate_page_content(title, works_data, permalink, show_artist, release_art
     canvas_class = 'release-canvas' if release_artist_filter else 'works-canvas'
     content += f'<div class="{canvas_class}">\n'
     content += f'<div class="{grid_class}" id="video-grid">\n\n'
-    for work in works_data:
-        tags_attr = ",".join(work['tags'])
-        size_class = f"size-{work['size']}"
-        date_attr = work.get('date', '')
-        content += f'<div class="video-item {size_class}" data-tags="{tags_attr}" data-artist="{work["artist"]}" data-release-date="{date_attr}">\n'
-        if work['type'] == 'youtube':
-            content += f'  <a href="https://www.youtube.com/watch?v={work["video_id"]}" target="_blank" class="video-link">\n'
-            content += f'    <img src="{work["thumbnail"]}" data-video-id="{work["video_id"]}" data-error-attempt="0" alt="{work["title"]}" class="video-thumbnail" loading="lazy" onerror="handleImageError(this, \'{work["video_id"]}\')">\n'
-            content += f'  </a>\n'
-        else:
-            content += f'  <a href="{work["url"]}" target="_blank" class="video-link">\n'
-            content += f'    <img src="{work["thumbnail"]}" alt="{work["title"]}" class="video-thumbnail" loading="lazy">\n'
-            content += f'  </a>\n'
-        content += f"  <h3 class='video-title'>{work['title']}</h3>\n"
-        if not release_artist_filter:
-            content += f"  <p class='video-artist'>{work['artist']}</p>\n"
-        content += f"  <p style='font-size:0.7rem; opacity:0.5; margin: 4px 0;'>{work['date']}</p>\n"
-        if work['tags']:
-            content += '  <div class="tag-container">\n'
-            for tag in work['tags']: content += f'    <span class="work-tag">{tag}</span>\n'
-            content += '  </div>\n'
-        content += '</div>\n\n'
+    if release_artist_filter:
+        display = build_release_display(works_data)
+        for kind, payload in display:
+            if kind == 'bundle':
+                content += render_release_bundle_html(payload, release_artist_filter)
+            else:
+                content += render_video_item_html(payload, release_artist_filter)
+    else:
+        for work in works_data:
+            content += render_video_item_html(work, release_artist_filter)
     content += '</div>\n\n</div>\n\n'
     content += '{% include video-grid-styles.html %}\n'
     if release_artist_filter:
@@ -312,7 +632,14 @@ def generate_page_content(title, works_data, permalink, show_artist, release_art
 
 def page_filter_script(release_artist_filter=False):
     release_filter_js = 'true' if release_artist_filter else 'false'
-    scatter_init_js = 'initReleaseScatter();' if release_artist_filter else 'initWorksGrid();'
+    scatter_init_fn = 'initReleaseScatter' if release_artist_filter else 'initWorksGrid'
+    bundle_apply_js = """
+    document.querySelectorAll('.release-bundle').forEach(bundle => {
+      const bundleItems = Array.from(bundle.querySelectorAll('.video-item'));
+      const anyVisible = bundleItems.some(item => !item.classList.contains('sort-hide'));
+      bundle.classList.toggle('sort-hide', !anyVisible);
+    });
+""" if release_artist_filter else ''
     return f"""
 <script>
 function handleImageError(img, videoId) {{
@@ -325,8 +652,11 @@ document.addEventListener('DOMContentLoaded', () => {{
   if (typeof startIris === 'function') startIris();
   const grid = document.getElementById('video-grid');
   if (!grid) return;
-  const items = Array.from(grid.querySelectorAll('.video-item'));
-  if (typeof initReleaseScatter === 'function') {scatter_init_js}
+  if (typeof {scatter_init_fn} === 'function') {scatter_init_fn}();
+
+  const items = Array.from(grid.querySelectorAll('.video-item')).filter(function (item) {{
+    return !item.closest('.release-bundle-tracks');
+  }});
   const artistFilter = document.getElementById('artist-filter');
   const tagFilter = document.getElementById('tag-filter');
   const searchInput = document.getElementById('video-search');
@@ -350,6 +680,14 @@ document.addEventListener('DOMContentLoaded', () => {{
       item.textContent || ''
     ];
     return parts.join(' ').replace(/\\s+/g, ' ').trim().toLowerCase();
+  }}
+
+  if (releaseArtistFilter) {{
+    grid.querySelectorAll('.release-bundle').forEach(function (bundle) {{
+      (bundle.dataset.tags || '').split(',').filter(function (t) {{ return t; }}).forEach(function (t) {{
+        tags.add(t);
+      }});
+    }});
   }}
 
   items.forEach(item => {{
@@ -406,8 +744,11 @@ document.addEventListener('DOMContentLoaded', () => {{
         item.classList.add('sort-hide');
       }}
     }});
+{bundle_apply_js}
     if (typeof updateReleaseYearMarkers === 'function') updateReleaseYearMarkers();
   }}
+
+  apply();
 }});
 </script>
 """
