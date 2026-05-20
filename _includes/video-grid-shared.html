@@ -1,0 +1,69 @@
+<script>
+function seedGridScatterItems(items) {
+  items.forEach(function (item, i) {
+    if (item.dataset.scatterInit) return;
+    var h = ((i + 1) * 2654435761) >>> 0;
+    var rot = ((h % 130) - 65) / 10;
+    if (item.classList.contains('size-mid')) rot *= 0.85;
+    else if (item.classList.contains('size-max')) rot *= 0.7;
+    item.style.setProperty('--scatter-rot', rot + 'deg');
+    item.dataset.scatterInit = '1';
+  });
+}
+
+function getItemReleaseDate(item) {
+  if (item.dataset.releaseDate) return item.dataset.releaseDate;
+  var p = item.querySelector('p[style]');
+  return p ? (p.textContent || '').trim() : '';
+}
+
+function getItemYear(item) {
+  var d = getItemReleaseDate(item);
+  return d.length >= 4 ? d.slice(0, 4) : '';
+}
+
+function updateReleaseYearMarkers() {
+  var grid = document.getElementById('video-grid');
+  if (!grid) return;
+
+  grid.querySelectorAll('.grid-year-heading').forEach(function (el) {
+    el.remove();
+  });
+  var oldLayer = document.getElementById('release-year-markers');
+  if (oldLayer) oldLayer.remove();
+
+  var lastYear = null;
+
+  Array.from(grid.querySelectorAll('.video-item')).forEach(function (item) {
+    if (item.classList.contains('sort-hide')) return;
+
+    var year = getItemYear(item);
+    if (!year || year === lastYear) return;
+    lastYear = year;
+
+    var heading = document.createElement('div');
+    heading.className = 'grid-year-heading';
+    heading.setAttribute('aria-hidden', 'true');
+
+    var label = document.createElement('span');
+    label.className = 'grid-year-marker';
+    label.textContent = year;
+    label.style.setProperty(
+      '--year-tilt',
+      ((parseInt(year, 10) % 7) - 3) * 2.8 + 'deg'
+    );
+    heading.appendChild(label);
+    grid.insertBefore(heading, item);
+  });
+
+  if (typeof syncReleaseNotebookBackground === 'function') {
+    syncReleaseNotebookBackground();
+  }
+  if (typeof syncWorksNotebookBackground === 'function') {
+    syncWorksNotebookBackground();
+  }
+}
+
+window.updateReleaseYearMarkers = updateReleaseYearMarkers;
+window.seedGridScatterItems = seedGridScatterItems;
+</script>

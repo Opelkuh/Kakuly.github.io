@@ -1,0 +1,89 @@
+<style>
+:root {
+  --font-sans: 'IBM Plex Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  --bg-color: #000000;
+  --text-color: #eeeeee;
+  --link-color: #cccccc;
+}
+
+html, body, .page-content, .home, .wrapper, main {
+  background-color: #000000 !important;
+  color: var(--text-color) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 400 !important;
+  line-height: 1.7 !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--link-color) !important; }
+a:visited { color: var(--link-color) !important; }
+a:hover { opacity: 0.85; }
+
+h1, h2, h3, h4, .site-title, .page-heading, .page-link {
+  font-family: var(--font-sans) !important;
+  color: var(--text-color) !important;
+}
+
+h1, h2, h3, h4, .page-heading {
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+}
+
+.site-title {
+  font-family: 'Outfit', var(--font-sans) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.04em !important;
+  font-size: 1.35rem !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+}
+
+.page-link {
+  font-weight: 500 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase;
+  font-size: 0.75rem !important;
+  text-decoration: none !important;
+}
+
+.wrapper {
+  max-width: 1100px !important;
+  padding-right: 40px !important;
+  padding-left: 40px !important;
+}
+
+.page-content--home {
+  width: 100% !important;
+  max-width: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  overflow-x: clip;
+}
+
+.page-content--home .home {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.site-header .wrapper { max-width: 1100px !important; }
+.site-header { background-color: transparent !important; border: none !important; }
+
+.rss-subscribe, .feed-icon, .site-footer, #mode-toggle { display: none !important; }
+
+.video-artist {
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin: 4px 0 2px 0;
+  opacity: 0.75;
+}
+
+.video-title, .video-item h3 {
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+}
+
+.filter-btn, .work-tag {
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+}
+</style>

@@ -1,0 +1,304 @@
+<style>
+.page-content:has(.release-canvas) {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+.page-content:has(.release-canvas) .wrapper {
+  --release-gutter: clamp(12px, 2.5vw, 28px);
+  max-width: none !important;
+  width: 100% !important;
+  padding-left: var(--release-gutter) !important;
+  padding-right: var(--release-gutter) !important;
+  box-sizing: border-box !important;
+}
+
+.release-canvas {
+  --notebook-paper: #ebe6dc;
+  --notebook-grid: rgba(158, 142, 124, 0.2);
+  --notebook-grid-bold: rgba(145, 128, 110, 0.32);
+  --notebook-margin: rgba(210, 95, 95, 0.42);
+  --notebook-ink: #1c1c1c;
+
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  margin-top: clamp(20px, 3vh, 36px);
+  padding: 72px 24px 108px;
+  box-sizing: border-box;
+  overflow: clip;
+  color: var(--notebook-ink);
+  background-color: var(--notebook-paper);
+  border-left: 3px solid var(--notebook-margin);
+  border-radius: 2px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 12px 48px rgba(0, 0, 0, 0.28);
+  position: relative;
+}
+
+.release-grid-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.release-grid-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.release-canvas::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    transparent 12%,
+    transparent 88%,
+    rgba(0, 0, 0, 0.04) 100%
+  );
+  border-radius: inherit;
+  z-index: 1;
+}
+
+.release-canvas .video-grid.release-scatter {
+  position: relative;
+  z-index: 2;
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: clamp(36px, 5vw, 56px) clamp(28px, 4vw, 44px);
+  padding: 8px 12px 24px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 40vh;
+  box-sizing: border-box;
+}
+
+.release-scatter .video-item {
+  position: relative;
+  flex: 0 1 clamp(200px, 24vw, 300px);
+  width: clamp(200px, 24vw, 300px);
+  max-width: min(300px, 92vw);
+  margin: 0;
+  transform: rotate(var(--scatter-rot, 0deg));
+  transform-origin: center center;
+  transition: opacity 0.35s ease, transform 0.25s ease;
+}
+
+.release-scatter .video-item.size-mid {
+  flex: 0 1 clamp(240px, 30vw, 400px);
+  width: clamp(240px, 30vw, 400px);
+  max-width: min(400px, 92vw);
+}
+
+.release-scatter .video-item.size-max {
+  flex: 0 1 clamp(280px, 34vw, 460px);
+  width: clamp(280px, 34vw, 460px);
+  max-width: min(460px, 96vw);
+}
+
+.release-scatter .video-item:not(.sort-hide):hover {
+  z-index: 5;
+  transform: rotate(0deg) translateY(-6px);
+}
+
+.release-scatter .video-item.sort-hide {
+  display: none !important;
+}
+
+.page-content:has(.release-canvas) .post-title {
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+
+.release-canvas,
+.release-canvas .video-title,
+.release-canvas .video-item h3,
+.release-canvas .video-item p[style],
+.release-canvas .work-tag {
+  font-family: var(--font-sans) !important;
+}
+
+.release-canvas .video-title,
+.release-canvas .video-item h3,
+.release-canvas .video-item p[style] {
+  color: var(--notebook-ink) !important;
+  -webkit-text-fill-color: var(--notebook-ink) !important;
+}
+
+.release-canvas .video-title,
+.release-canvas .video-item h3 {
+  font-weight: 500 !important;
+}
+
+.release-canvas .work-tag {
+  font-weight: 500 !important;
+  letter-spacing: 0.04em !important;
+}
+
+.release-canvas .video-item p[style] {
+  opacity: 0.72 !important;
+}
+
+.release-canvas .work-tag {
+  color: var(--notebook-ink) !important;
+  border-color: rgba(28, 28, 28, 0.35) !important;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.release-scatter .video-link:hover .video-thumbnail {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+.release-scatter .video-item.size-mid .video-thumbnail,
+.release-scatter .video-item.size-max .video-thumbnail {
+  border-radius: 14px;
+}
+
+.release-canvas .grid-year-heading {
+  flex: 0 0 100%;
+  width: 100%;
+  padding: clamp(28px, 4vw, 40px) 8px 6px;
+  margin: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.release-canvas .grid-year-heading:first-child {
+  padding-top: 4px;
+}
+
+.release-canvas .grid-year-marker {
+  display: inline-block;
+  font-family: var(--font-sans) !important;
+  font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+  font-weight: 500;
+  color: #141414;
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: rotate(var(--year-tilt, 0deg));
+  transform-origin: left bottom;
+  user-select: none;
+}
+
+@media (max-width: 720px) {
+  .release-canvas {
+    padding: 54px 16px 72px;
+  }
+
+  .release-canvas .video-grid.release-scatter {
+    gap: 32px 20px;
+  }
+
+  .release-scatter .video-item,
+  .release-scatter .video-item.size-mid,
+  .release-scatter .video-item.size-max {
+    flex: 0 1 min(88vw, 300px);
+    width: min(88vw, 300px);
+    max-width: none;
+  }
+
+  .release-canvas .grid-year-marker {
+    font-size: clamp(1.5rem, 5vw, 1.85rem);
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .release-scatter .video-item {
+    transition: opacity 0.35s ease !important;
+  }
+}
+</style>
+
+{% include video-grid-shared.html %}
+
+<script>
+function ensureReleaseGridLayer(canvas) {
+  var layer = canvas.querySelector('.release-grid-layer');
+  if (layer) return layer;
+
+  layer = document.createElement('div');
+  layer.className = 'release-grid-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.innerHTML =
+    '<svg class="release-grid-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<defs>' +
+    '<pattern id="release-grid-fine" width="18" height="18" patternUnits="userSpaceOnUse">' +
+    '<path d="M 18 0 L 0 0 0 18" fill="none" stroke="rgba(158,142,124,0.2)" stroke-width="1"/>' +
+    '</pattern>' +
+    '<pattern id="release-grid-bold" width="90" height="90" patternUnits="userSpaceOnUse">' +
+    '<path d="M 90 0 L 0 0 0 90" fill="none" stroke="rgba(145,128,110,0.32)" stroke-width="1"/>' +
+    '</pattern>' +
+    '</defs>' +
+    '<rect width="100%" height="100%" fill="url(#release-grid-fine)"/>' +
+    '<rect width="100%" height="100%" fill="url(#release-grid-bold)"/>' +
+    '</svg>';
+  canvas.insertBefore(layer, canvas.firstChild);
+  return layer;
+}
+
+function syncReleaseNotebookBackground() {
+  var canvas = document.querySelector('.release-canvas');
+  var grid = document.getElementById('video-grid');
+  if (!canvas || !grid) return;
+
+  var layer = ensureReleaseGridLayer(canvas);
+  var totalH = Math.ceil(canvas.offsetHeight);
+  var gridSvg = layer.querySelector('.release-grid-svg');
+  layer.style.height = totalH + 'px';
+  if (gridSvg) {
+    gridSvg.setAttribute('height', String(totalH));
+    gridSvg.style.height = totalH + 'px';
+  }
+}
+
+function resetReleaseScatterLayout(items) {
+  items.forEach(function (item) {
+    item.style.left = '';
+    item.style.top = '';
+    item.style.position = '';
+    item.style.visibility = '';
+    item.style.pointerEvents = '';
+    item.classList.remove('release-scatter--trail');
+  });
+}
+
+function cleanupTrailLayers() {
+  var canvas = document.querySelector('.release-canvas');
+  if (!canvas) return;
+  var trail = canvas.querySelector('.release-trail-layer');
+  if (trail) trail.remove();
+}
+
+function initReleaseScatter() {
+  var grid = document.getElementById('video-grid');
+  if (!grid || !grid.classList.contains('release-scatter')) return;
+
+  cleanupTrailLayers();
+  var items = Array.from(grid.querySelectorAll('.video-item'));
+  grid.classList.remove('release-scatter--trail');
+  grid.style.height = '';
+  resetReleaseScatterLayout(items);
+  seedGridScatterItems(items);
+  syncReleaseNotebookBackground();
+  updateReleaseYearMarkers();
+}
+
+window.initReleaseScatter = initReleaseScatter;
+</script>

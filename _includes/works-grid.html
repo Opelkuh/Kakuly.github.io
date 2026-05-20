@@ -1,0 +1,277 @@
+<style>
+.page-content:has(.works-canvas) {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+.page-content:has(.works-canvas) .wrapper {
+  --works-gutter: clamp(12px, 2.5vw, 28px);
+  max-width: none !important;
+  width: 100% !important;
+  padding-left: var(--works-gutter) !important;
+  padding-right: var(--works-gutter) !important;
+  box-sizing: border-box !important;
+}
+
+.works-canvas {
+  --works-paper: #0c0c0c;
+  --works-grid: rgba(238, 238, 238, 0.1);
+  --works-grid-bold: rgba(238, 238, 238, 0.18);
+  --works-margin: rgba(95, 155, 210, 0.55);
+  --works-ink: #eeeeee;
+
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  margin-top: clamp(20px, 3vh, 36px);
+  padding: 72px 24px 108px;
+  box-sizing: border-box;
+  overflow: clip;
+  color: var(--works-ink);
+  background-color: var(--works-paper);
+  border-left: 3px solid var(--works-margin);
+  border-radius: 2px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 12px 48px rgba(0, 0, 0, 0.45);
+  position: relative;
+}
+
+.works-grid-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.works-grid-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.works-canvas::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    transparent 12%,
+    transparent 88%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+  border-radius: inherit;
+  z-index: 1;
+}
+
+.works-canvas .video-grid.works-scatter {
+  position: relative;
+  z-index: 2;
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: clamp(36px, 5vw, 56px) clamp(28px, 4vw, 44px);
+  padding: 8px 12px 24px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 40vh;
+  box-sizing: border-box;
+  grid-template-columns: none !important;
+}
+
+.page-content:has(.works-canvas) .post-title {
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+
+.works-canvas .video-item {
+  position: relative;
+  flex: 0 1 clamp(200px, 24vw, 300px);
+  width: clamp(200px, 24vw, 300px);
+  max-width: min(300px, 92vw);
+  margin: 0;
+  font-family: var(--font-sans) !important;
+  transform: rotate(var(--scatter-rot, 0deg));
+  transform-origin: center center;
+  transition: opacity 0.35s ease, transform 0.25s ease;
+}
+
+.works-canvas .video-item.size-mid {
+  flex: 0 1 clamp(240px, 30vw, 400px);
+  width: clamp(240px, 30vw, 400px);
+  max-width: min(400px, 92vw);
+}
+
+.works-canvas .video-item.size-max {
+  flex: 0 1 clamp(280px, 34vw, 460px);
+  width: clamp(280px, 34vw, 460px);
+  max-width: min(460px, 96vw);
+}
+
+.works-canvas .video-item:not(.sort-hide):hover {
+  z-index: 5;
+  transform: rotate(0deg) translateY(-6px);
+}
+
+.works-canvas .video-item.sort-hide {
+  display: none !important;
+}
+
+.works-canvas .video-title,
+.works-canvas .video-item h3,
+.works-canvas .video-artist,
+.works-canvas .video-item p[style],
+.works-canvas .work-tag {
+  font-family: var(--font-sans) !important;
+  color: var(--works-ink) !important;
+  -webkit-text-fill-color: var(--works-ink) !important;
+}
+
+.works-canvas .video-title,
+.works-canvas .video-item h3 {
+  font-weight: 500 !important;
+}
+
+.works-canvas .video-artist {
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin: 4px 0 2px 0;
+  opacity: 0.72;
+}
+
+.works-canvas .video-item p[style] {
+  opacity: 0.55 !important;
+}
+
+.works-canvas .work-tag {
+  font-weight: 500 !important;
+  letter-spacing: 0.04em !important;
+  border-color: rgba(238, 238, 238, 0.35) !important;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.works-canvas .video-link:hover .video-thumbnail {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.works-canvas .grid-year-heading {
+  flex: 0 0 100%;
+  width: 100%;
+  padding: clamp(28px, 4vw, 40px) 8px 6px;
+  margin: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.works-canvas .grid-year-heading:first-child {
+  padding-top: 4px;
+}
+
+.works-canvas .grid-year-marker {
+  display: inline-block;
+  font-family: var(--font-sans) !important;
+  font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+  font-weight: 500;
+  color: var(--works-ink);
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: rotate(var(--year-tilt, 0deg));
+  transform-origin: left bottom;
+  user-select: none;
+}
+
+@media (max-width: 720px) {
+  .works-canvas {
+    padding: 54px 16px 72px;
+  }
+
+  .works-canvas .video-grid.works-scatter {
+    gap: 32px 20px;
+  }
+
+  .works-canvas .video-item,
+  .works-canvas .video-item.size-mid,
+  .works-canvas .video-item.size-max {
+    flex: 0 1 min(88vw, 300px);
+    width: min(88vw, 300px);
+    max-width: none;
+  }
+
+  .works-canvas .grid-year-marker {
+    font-size: clamp(1.5rem, 5vw, 1.85rem);
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .works-canvas .video-item {
+    transition: opacity 0.35s ease !important;
+  }
+}
+</style>
+
+{% include video-grid-shared.html %}
+
+<script>
+function ensureWorksGridLayer(canvas) {
+  var layer = canvas.querySelector('.works-grid-layer');
+  if (layer) return layer;
+
+  layer = document.createElement('div');
+  layer.className = 'works-grid-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.innerHTML =
+    '<svg class="works-grid-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<defs>' +
+    '<pattern id="works-grid-fine" width="18" height="18" patternUnits="userSpaceOnUse">' +
+    '<path d="M 18 0 L 0 0 0 18" fill="none" stroke="rgba(238,238,238,0.1)" stroke-width="1"/>' +
+    '</pattern>' +
+    '<pattern id="works-grid-bold" width="90" height="90" patternUnits="userSpaceOnUse">' +
+    '<path d="M 90 0 L 0 0 0 90" fill="none" stroke="rgba(238,238,238,0.18)" stroke-width="1"/>' +
+    '</pattern>' +
+    '</defs>' +
+    '<rect width="100%" height="100%" fill="url(#works-grid-fine)"/>' +
+    '<rect width="100%" height="100%" fill="url(#works-grid-bold)"/>' +
+    '</svg>';
+  canvas.insertBefore(layer, canvas.firstChild);
+  return layer;
+}
+
+function syncWorksNotebookBackground() {
+  var canvas = document.querySelector('.works-canvas');
+  var grid = document.getElementById('video-grid');
+  if (!canvas || !grid) return;
+
+  var layer = ensureWorksGridLayer(canvas);
+  var totalH = Math.ceil(canvas.offsetHeight);
+  var gridSvg = layer.querySelector('.works-grid-svg');
+  layer.style.height = totalH + 'px';
+  if (gridSvg) {
+    gridSvg.setAttribute('height', String(totalH));
+    gridSvg.style.height = totalH + 'px';
+  }
+}
+
+function initWorksGrid() {
+  var grid = document.getElementById('video-grid');
+  if (!grid || !grid.classList.contains('works-scatter')) return;
+
+  seedGridScatterItems(Array.from(grid.querySelectorAll('.video-item')));
+  syncWorksNotebookBackground();
+  updateReleaseYearMarkers();
+}
+
+window.initWorksGrid = initWorksGrid;
+window.syncWorksNotebookBackground = syncWorksNotebookBackground;
+</script>

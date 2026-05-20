@@ -5,6 +5,8 @@
     "title": "pixiv fanboxにて有料記事を公開しました",
     "content": "先日公開したEP「snowflaking」の裏話や歌詞について記事を書きました",
     "url": "https://kakuly.fanbox.cc/posts/11132781",
-    "bg_img": "/assets/img/snowflaking_cover.png"
+    "bg_img": "/assets/img/snowflaking_cover.png",
+    "source": "fanbox",
+    "fanbox_post_id": "11132781"
   }
 ]

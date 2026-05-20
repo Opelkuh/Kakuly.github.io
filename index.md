@@ -2,553 +2,836 @@
 layout: home
 title: Home
 ---
-<div class="custom-section">
-  <div class="section-content">
-
-    <div class="profile-container">
-      <img src="/assets/img/profile.png" class="profile-icon">
-  
-      <div class="profile-text">
-        <p class="profile-name">Kakuly</p>
-    
-    <div class="sns-links">
-      <a href="https://soundcloud.com/kakuly-uni" target="_blank" rel="noopener">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a2/Antu_soundcloud.svg" alt="SoundCloud">
-      </a>
-      <a href="https://x.com/kakuly_" target="_blank" rel="noopener">
-        <img src="https://upload.wikimedia.org/wikipedia/commons/c/ce/X_logo_2023.svg" alt="X">
-      </a>
+<div class="home-front-band home-full-bleed">
+<div class="custom-section hero intro-hero" id="hero">
+  <div class="hero-inner hero-stage">
+    <div class="hero-logo-slot">
+      <button type="button" class="profile-name" id="hero-logo" aria-expanded="false" aria-controls="hero-card">
+        Kakuly
+      </button>
     </div>
 
-<br>
+    <div class="hero-card" id="hero-card" hidden>
+      <div class="hero-bio-wrap">
+        <div class="hero-icon" aria-hidden="true">
+          <img src="/assets/img/profile.png" class="profile-icon" alt="">
+        </div>
+        <div class="hero-bio-content">
+          <p class="hero-bio">
+            <span class="hero-bio-line hero-bio-name">Kakuly (かくりー)</span>
+            <span class="hero-bio-line">2006年生まれ。2020年1月から音楽活動を開始。</span>
+            <span class="hero-bio-line">エレクトロポップ／ハイパーポップを中心に、たくさん迷いながら音楽を作っている。</span>
+            <span class="hero-bio-line">元気に生きるために音楽を摂取します。いつもありがとう。</span>
+          </p>
 
-2006年生まれ。2020年から音楽活動を開始。
-<br>
-エレクトロポップ／ハイパーポップを中心に、たくさん迷いながら音楽を作っている。
-元気に生きるために音楽を摂取します。いつもありがとう。
+          <div class="sns-links">
+            <a href="https://soundcloud.com/kakuly-uni" target="_blank" rel="noopener" class="sns-link" aria-label="SoundCloud">
+              <img src="/assets/img/icon-soundcloud.svg" alt="" class="sns-icon sns-icon-soundcloud" width="28" height="28">
+            </a>
+            <a href="https://x.com/kakuly_" target="_blank" rel="noopener" class="sns-link" aria-label="X">
+              <svg class="sns-icon sns-icon-x" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a href="https://www.youtube.com/@kakuly" target="_blank" rel="noopener" class="sns-link" aria-label="YouTube">
+              <img src="/assets/img/icon-youtube.svg" alt="" class="sns-icon sns-icon-youtube" width="28" height="28">
+            </a>
+            <a href="https://www.tiktok.com/@kakuly_" target="_blank" rel="noopener" class="sns-link" aria-label="TikTok">
+              <img src="/assets/img/icon-tiktok.svg" alt="" class="sns-icon sns-icon-tiktok" width="26" height="26">
+            </a>
+          </div>
+
+          <div class="hero-contact">
+            <h2>CONTACT</h2>
+            <p><a href="https://x.com/kakuly_" target="_blank">DM on X</a></p>
+            <p>kakuly.work@gmail.com</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
-<br>
-<br>
-<h2>CONTACT</h2><br>
-<span><a href="https://x.com/kakuly_" target="_blank">DM on X</a></span><br>
-kakuly.work@gmail.com<br>
+<script>
+(function () {
+  function bindSiteHeaderHeight() {
+    function update() {
+      var header = document.querySelector('.site-header');
+      var height = header ? Math.ceil(header.getBoundingClientRect().height) : 88;
+      document.documentElement.style.setProperty('--site-header-height', height + 'px');
+    }
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('load', update);
+    if (typeof ResizeObserver !== 'undefined') {
+      var header = document.querySelector('.site-header');
+      if (header) new ResizeObserver(update).observe(header);
+    }
+  }
+
+  function initIntroHero(heroId, logoId, cardId) {
+    var hero = document.getElementById(heroId);
+    var stage = hero && hero.querySelector('.hero-stage');
+    var logo = document.getElementById(logoId);
+    var card = document.getElementById(cardId);
+    if (!hero || !stage || !logo || !card) return;
+
+  var flipMs = 700;
+  var logoFadeMs = 450;
+  var logoToCardGapMs = 280;
+  var busy = false;
+
+  function setCardOpen(open) {
+    if (busy) return;
+
+    if (open) {
+      busy = true;
+      stage.classList.add('is-logo-fading');
+      logo.setAttribute('aria-expanded', 'true');
+
+      window.setTimeout(function () {
+        hero.classList.add('is-card-open');
+        stage.classList.add('is-card-open');
+        card.setAttribute('aria-hidden', 'false');
+        card.hidden = false;
+        card.classList.remove('is-closing');
+        requestAnimationFrame(function () {
+          card.classList.add('is-open');
+        });
+
+        window.setTimeout(function () {
+          busy = false;
+        }, flipMs);
+      }, logoFadeMs + logoToCardGapMs);
+
+      return;
+    }
+
+    busy = true;
+    hero.classList.remove('is-card-open');
+    stage.classList.remove('is-card-open');
+    logo.setAttribute('aria-expanded', 'false');
+    card.setAttribute('aria-hidden', 'true');
+    card.classList.remove('is-open');
+    card.classList.add('is-closing');
+
+    window.setTimeout(function () {
+      card.classList.remove('is-closing');
+      card.hidden = true;
+
+      window.setTimeout(function () {
+        stage.classList.remove('is-logo-fading');
+        busy = false;
+      }, logoToCardGapMs);
+    }, flipMs);
+  }
+
+  logo.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (
+      !hero.classList.contains('is-card-open') &&
+      !stage.classList.contains('is-logo-fading') &&
+      !logo.classList.contains('is-fleeing')
+    ) {
+      clearFleeState();
+      clearHoverFx();
+      setCardOpen(true);
+    }
+  });
+
+  card.addEventListener('click', function (e) {
+    if (!hero.classList.contains('is-card-open')) return;
+    if (e.target.closest('a')) return;
+    e.stopPropagation();
+    setCardOpen(false);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && hero.classList.contains('is-card-open')) {
+      setCardOpen(false);
+    }
+  });
+
+  var fleeChance = 0.001;
+  var fleeMoveMs = 1000;
+  var fleeWaitMs = 1100;
+  var fleeReturnMs = 850;
+  var fleeDirs = ['left', 'right', 'up', 'down'];
+
+  function canPlayLogoFx() {
+    return !busy &&
+      !hero.classList.contains('is-card-open') &&
+      !stage.classList.contains('is-logo-fading') &&
+      !logo.classList.contains('is-fleeing');
+  }
+
+  function clearFleeState() {
+    logo.classList.remove(
+      'is-fleeing',
+      'flee-left',
+      'flee-right',
+      'flee-up',
+      'flee-down'
+    );
+    logo.style.transition = '';
+    logo.style.opacity = '';
+    logo.style.transform = '';
+    logo.style.color = '';
+    logo.style.webkitTextFillColor = '';
+  }
+
+  function returnLogoToCenter() {
+    logo.classList.remove('flee-left', 'flee-right', 'flee-up', 'flee-down');
+    logo.style.opacity = '0';
+    void logo.offsetHeight;
+
+    requestAnimationFrame(function () {
+      logo.style.opacity = '1';
+      window.setTimeout(clearFleeState, fleeReturnMs);
+    });
+  }
+
+  function triggerFlee() {
+    var dir = fleeDirs[Math.floor(Math.random() * fleeDirs.length)];
+
+    clearHoverFx();
+    clearFleeState();
+    logo.classList.add('is-fleeing');
+    void logo.offsetHeight;
+
+    requestAnimationFrame(function () {
+      logo.classList.add('flee-' + dir);
+    });
+
+    window.setTimeout(returnLogoToCenter, fleeMoveMs + fleeWaitMs);
+  }
+
+  function clearHoverFx() {
+    logo.classList.remove('is-logo-shake', 'is-logo-black', 'is-logo-shrink');
+  }
+
+  function applyRandomHoverFx() {
+    clearHoverFx();
+    var roll = Math.random();
+    if (roll < 0.1) {
+      logo.classList.add('is-logo-shake');
+    } else if (roll < 0.4) {
+      logo.classList.add('is-logo-shrink');
+    } else {
+      logo.classList.add('is-logo-black');
+    }
+  }
+
+  logo.addEventListener('mouseenter', function () {
+    if (!canPlayLogoFx()) return;
+    if (Math.random() < fleeChance) {
+      triggerFlee();
+      return;
+    }
+    applyRandomHoverFx();
+  });
+
+  logo.addEventListener('mouseleave', function () {
+    if (logo.classList.contains('is-fleeing')) return;
+    clearHoverFx();
+  });
+  }
+
+  function bootIntroHeroes() {
+    bindSiteHeaderHeight();
+    initIntroHero('hero', 'hero-logo', 'hero-card');
+    initIntroHero('nocffie-hero', 'nocffie-logo', 'nocffie-card');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootIntroHeroes);
+  } else {
+    bootIntroHeroes();
+  }
+})();
+</script>
 
 
 
-  </div>
-</div>
-
-<hr style="width: 50%; margin: 40px auto; border-top: 1px solid var(--text-color); opacity: 0.3;">
 
 
 
-
-
-
-
-
-<div id="iris-in"></div>
-<div id="iris-out"></div>
 
 
 
 <style>
-  /* 1. サイト全体の最大幅（Worksと同じ位置） */
-  .wrapper {
-    max-width: 1100px !important;
-    padding-right: 40px !important;
-    padding-left: 40px !important;
-  }
-  .site-header .wrapper {
-    max-width: 1100px !important;
+  .home > .page-heading { display: none !important; }
+
+  .home {
+    width: 100%;
+    max-width: none;
+    overflow: visible;
   }
 
-  /* 2. フォント読み込み（Worksと同じ） */
-  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Noto+Sans+JP:wght@400;700&display=swap');
-
-  /* 3. カラー変数とダークモード（Worksと同じ位置に配置） */
-  :root {
-    --bg-color: #ffffff;
-    --text-color: #111111;
-    --link-color: #0066cc;
-  }
-  
-  html.dark-mode, body.dark-mode {
-    --bg-color: #000000;
-    --text-color: #eeeeee;
-    --link-color: #80c0ff;
-    background-color: #000000 !important;
+  .home-full-bleed {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    overflow: visible;
+    box-sizing: border-box;
   }
 
-  /* 4. 全体レイアウト（bodyの設定を先に読ませる） */
-  body { 
-    background-color: var(--bg-color) !important; 
-    color: var(--text-color) !important; 
-    transition: none !important; 
-    font-family: 'Noto Sans JP', sans-serif !important;
-    font-weight: 700 !important;
-    -webkit-font-smoothing: antialiased;
+  .home-front-band {
+    isolation: isolate;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    text-decoration-color: #ffffff !important;
   }
 
-  body.mode-transition {
-    transition: background-color 0.5s ease, color 0.5s ease !important;
-  }
-
-  /* 5. ヘッダー・ナビゲーション（Worksのセクション4と完全同期） */
-  .site-header { background-color: transparent !important; border: none !important; -webkit-font-smoothing: antialiased; }
-  
-  h1, h2, h3, .site-title, .profile-name { 
-    font-family: 'Montserrat', sans-serif !important;
-    font-size: 1.4rem !important; 
-    font-weight: 700 !important;
-    -webkit-font-smoothing: antialiased;
-    letter-spacing: -0.05em !important;
-    color: var(--text-color) !important;
-
-  }
-
-  .page-link {
-    font-family: 'Montserrat', sans-serif !important;
-    color: var(--text-color) !important;
-    font-weight: 700 !important;
-    -webkit-font-smoothing: antialiased;
-    letter-spacing: 0.05em !important;
-    text-transform: uppercase;
-    font-size: 0.9rem !important;
-    margin-left: 20px !important;
-    text-decoration: none !important;
-    transition: 0.3s;
-
-  }
-
-    .custom-section {
-    width: 100vw;
-    margin-left: calc(-50vw + 50%);
+  .home-front-band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image: url('/assets/img/header_kakuly.jpg');
     background-size: cover;
-    background-position: center;
+    background-position: center top;
+    background-repeat: no-repeat;
     background-attachment: fixed;
-    padding: 100px 0;
-    
-    /* ↓ ここがポイント：画像の上に黒いグラデーションを重ねる */
-    background-image: 
-        linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.7)), 
-        url('/assets/img/header_kakuly.jpg');
-    
-    color: #ffffff !important; /* 文字を白に固定 */
-    -webkit-text-fill-color: #ffffff !important; /* iPhoneなどのブラウザ対策 */
-    text-decoration-color: #ffffff !important; /* リンクの下線も白に */
-    }
-
-.section-content {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 0 20px;
-    /* 文字に深みを出す影 */
-    text-shadow: 0 4px 15px rgba(0,0,0,0.8);
-    }
-
-  /* 6. 個別要素（Home専用の設定だが、強さをWorksに合わせる） */
-  .profile-name {
-    font-size: 8.5rem !important; /* フォントや太さは上でh3等と同期済み */
-    line-height: 1;
+    pointer-events: none;
   }
 
-  .profile-container {
+  .home-front-band::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .home-front-band > *,
+  .home-nocffie-band > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .intro-hero {
+    position: relative;
+    z-index: 1;
+    overflow: visible;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #hero.intro-hero,
+  #nocffie-hero.intro-hero {
+    min-height: calc(100vh - var(--site-header-height, 5.5rem));
+  }
+
+  @supports (height: 100svh) {
+    #hero.intro-hero,
+    #nocffie-hero.intro-hero {
+      min-height: calc(100svh - var(--site-header-height, 5.5rem));
+    }
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    width: min(1320px, 94vw);
+    margin: 0 auto;
+    padding: clamp(8px, 2vh, 24px) clamp(16px, 3vw, 48px);
+    text-shadow: none;
+    text-align: center;
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-width: none;
+  }
+
+  .hero-stage {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+    place-items: center;
+    align-content: center;
+    min-height: 0;
+    width: 100%;
+    position: relative;
+    overflow: visible;
+    perspective: 1400px;
+  }
+
+  .hero-logo-slot,
+  .hero-card {
+    grid-area: 1 / 1;
+    justify-self: center;
+    align-self: center;
+  }
+
+  .hero-logo-slot {
     display: flex;
     align-items: center;
-    gap: 40px;
-    margin-bottom: 30px;
+    justify-content: center;
+    width: 100%;
+    overflow: visible;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.45s ease;
+    z-index: 2;
+  }
+
+  .hero-stage.is-logo-fading .hero-logo-slot {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+  }
+
+  .hero-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 100%;
+    opacity: 0;
+    transform: rotateY(-88deg) translateY(var(--hero-card-nudge, 0));
+    transform-style: preserve-3d;
+    transition:
+      transform 0.7s cubic-bezier(0.34, 1.15, 0.64, 1),
+      opacity 0.45s ease;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .hero-card.is-open {
+    opacity: 1;
+    transform: rotateY(0deg) translateY(var(--hero-card-nudge, 0));
+    pointer-events: auto;
+  }
+
+  .hero-card.is-closing {
+    opacity: 0;
+    transform: rotateY(88deg) translateY(var(--hero-card-nudge, 0));
+    pointer-events: none;
+  }
+
+  /* カードはロゴより背が高いので、開いたときに上へ伸びて見える分を少し下げる */
+  #nocffie-hero .hero-card {
+    --hero-card-nudge: 0.65em;
+  }
+
+  .hero-bio-wrap a {
+    cursor: pointer;
+    position: relative;
+    z-index: 11;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-card {
+      transform: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .hero-card.is-open,
+    .hero-card.is-closing {
+      transform: none;
+    }
+  }
+
+  @keyframes logo-shake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-4px, 2px); }
+    40% { transform: translate(4px, -2px); }
+    60% { transform: translate(-3px, -3px); }
+    80% { transform: translate(3px, 2px); }
+  }
+
+  .profile-name {
+    font-family: 'Outfit', var(--font-sans) !important;
+    font-size: clamp(6.25rem, 16vw, 11rem) !important;
+    font-weight: 800 !important;
+    line-height: 0.88 !important;
+    letter-spacing: -0.045em !important;
+    margin: 0 !important;
+    padding: 0;
+    width: max-content;
+    max-width: 100%;
+    text-align: center;
+    text-transform: none !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    text-shadow: none !important;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transform-origin: center center;
+    transition: color 0.2s ease, -webkit-text-fill-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .profile-name.is-logo-shake {
+    animation: logo-shake 0.26s linear infinite;
+  }
+
+  .profile-name.is-logo-black {
+    color: #4a4a4a !important;
+    -webkit-text-fill-color: #4a4a4a !important;
+  }
+
+  .profile-name.is-logo-shrink {
+    transform: scale(0.92);
+  }
+
+  .profile-name.is-fleeing {
+    position: relative;
+    z-index: 200;
+    pointer-events: none;
+    color: #4a4a4a !important;
+    -webkit-text-fill-color: #4a4a4a !important;
+    animation: none !important;
+    transform: translate(0, 0) scale(0.92);
+    transition:
+      transform 1s cubic-bezier(0.33, 0.12, 0.15, 1),
+      opacity 0.5s ease,
+      color 0.35s ease;
+  }
+
+  .profile-name.is-fleeing.flee-left {
+    transform: translateX(-90vw) scale(0.92);
+  }
+
+  .profile-name.is-fleeing.flee-right {
+    transform: translateX(90vw) scale(0.92);
+  }
+
+  .profile-name.is-fleeing.flee-up {
+    transform: translateY(-90vh) scale(0.92);
+  }
+
+  .profile-name.is-fleeing.flee-down {
+    transform: translateY(90vh) scale(0.92);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .profile-name.is-logo-shake {
+      animation: none;
+    }
+
+    .profile-name.is-logo-shrink {
+      transform: scale(0.96);
+    }
+
+    .profile-name.is-fleeing,
+    .profile-name.is-fleeing.flee-left,
+    .profile-name.is-fleeing.flee-right,
+    .profile-name.is-fleeing.flee-up,
+    .profile-name.is-fleeing.flee-down {
+      transition: opacity 0.4s ease !important;
+      transform: translate(0, 0) !important;
+    }
+
+    #hero-logo.profile-name.is-fleeing,
+    #hero-logo.profile-name.is-fleeing.flee-left {
+      transition: transform 1s cubic-bezier(0.33, 0.12, 0.15, 1), opacity 0.5s ease, color 0.35s ease !important;
+      transform: translateX(-90vw) scale(0.92) !important;
+    }
+
+    #hero-logo.profile-name.is-fleeing.flee-right {
+      transition: transform 1s cubic-bezier(0.33, 0.12, 0.15, 1), opacity 0.5s ease, color 0.35s ease !important;
+      transform: translateX(90vw) scale(0.92) !important;
+    }
+
+    #hero-logo.profile-name.is-fleeing.flee-up {
+      transition: transform 1s cubic-bezier(0.33, 0.12, 0.15, 1), opacity 0.5s ease, color 0.35s ease !important;
+      transform: translateY(-90vh) scale(0.92) !important;
+    }
+
+    #hero-logo.profile-name.is-fleeing.flee-down {
+      transition: transform 1s cubic-bezier(0.33, 0.12, 0.15, 1), opacity 0.5s ease, color 0.35s ease !important;
+      transform: translateY(90vh) scale(0.92) !important;
+    }
+  }
+
+  .hero-bio-content {
+    grid-area: 1 / 1;
+    z-index: 2;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: none;
+    padding: 1.85rem 2.15rem 1.85rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(18px, 2.8vw, 32px);
+    text-align: left;
+  }
+
+  .hero-bio-wrap {
+    display: inline-grid;
+    grid-template-columns: max-content;
+    grid-template-rows: max-content;
+    width: max-content;
+    min-width: min(680px, 92vw);
+    max-width: min(1320px, 94vw);
+    margin: 0;
+    position: relative;
+    overflow: hidden;
+    border-radius: max(14px, 0.65em);
+    cursor: pointer;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+  }
+
+  .hero-bio-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    border-radius: inherit;
+    background: rgba(255, 255, 255, 0);
+    pointer-events: none;
+    transition: background 0.25s ease;
+  }
+
+  .hero-bio-wrap:hover::after {
+    background: rgba(255, 255, 255, 0.125);
+  }
+
+  .hero-bio {
+    margin: 0;
+    padding: 0;
+    font-weight: 400 !important;
+    font-size: clamp(1.2rem, 2.4vw, 1.5rem) !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45em;
+    max-width: none;
+    width: max-content;
+  }
+
+  .hero-icon {
+    grid-area: 1 / 1;
+    place-self: stretch;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 100%;
+    min-height: 100%;
+    overflow: hidden;
+    border-radius: max(14px, 0.65em);
+    opacity: 0.5;
+  }
+
+  .hero-icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  .hero-contact {
+    margin: 0;
+  }
+
+  .hero-bio-line {
+    display: block;
+    line-height: 1.55;
+    white-space: nowrap;
+  }
+
+  .hero-bio-name {
+    margin-bottom: 0.4em;
+  }
+
+  .hero-contact h2 {
+    font-size: 0.75rem !important;
+    letter-spacing: 0.22em !important;
+    font-weight: 600 !important;
+    margin: 0 0 12px !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+
+  .hero-contact p {
+    margin: 0 0 8px;
+    font-size: clamp(1rem, 1.8vw, 1.125rem);
   }
 
   .profile-icon {
-    width: 300px;
-    height: 300px;
-    border-radius: 7%;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
     object-fit: cover;
-    /* border: 0.1px solid var(--text-color); */
-    flex-shrink: 0;
+    object-position: 50% 62%;
+    z-index: 0;
+  }
+
+  .intro-hero a {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
   }
 
   .sns-links {
     display: flex;
-    gap: 45px !important;
-    margin-top: 15px;
+    align-items: center;
+    gap: clamp(20px, 3vw, 36px) !important;
+    margin: 0;
   }
 
-  .sns-links img {
-    width: 35px;
-    height: 35px;
-    filter: invert(1) grayscale(100%) brightness(1.5);
-    opacity: 0.7;
-    transition: 0.3s;
+  .sns-link {
+    display: inline-flex;
+    color: #ffffff;
+    opacity: 0.8;
+    transition: opacity 0.25s ease, transform 0.25s ease;
   }
 
-  /* html.dark-mode .sns-links img { filter: invert(1) grayscale(100%) brightness(1.5); } */
+  .sns-link:hover {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
 
-  /* 7. 不要な要素の削除（Worksと同じ） */
-  .rss-subscribe, .feed-icon, .site-footer { display: none !important; }
+  .sns-icon {
+    display: block;
+    width: 28px;
+    height: 28px;
+  }
 
-/* --- モード切替ボタンの設定（レスポンシブ対応） --- */
-#mode-toggle { 
-    cursor: pointer; 
-    background: transparent; 
-    border: 1px solid var(--text-color); 
-    color: var(--text-color); 
-    padding: 6px 16px; 
-    border-radius: 20px; 
-    font-size: 0.75rem; 
-    position: fixed; 
-    top: 15px; 
-    right: 20px; 
-    z-index: 9999; 
-    font-weight: 700;
-    font-family: 'Montserrat', sans-serif !important; /* フォントを明示的に指定 */
-    transition: all 0.3s ease;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-}
+  .sns-icon-soundcloud,
+  .sns-icon-youtube {
+    width: 28px;
+    height: 28px;
+  }
 
-/* 画面幅が1300px以下になったら右下に移動 */
-@media screen and (max-width: 1500px) {
-    #mode-toggle {
-        top: auto !important;
-        bottom: 20px !important;
-        right: 20px !important;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15); /* 下に移動したときに見やすく */
+  .sns-icon-x,
+  .sns-icon-tiktok {
+    width: 26px;
+    height: 26px;
+  }
+
+  .sns-links img.sns-icon {
+    display: block;
+  }
+
+  @media (min-width: 1200px) {
+    .profile-name {
+      font-size: clamp(10rem, 14vw, 12rem) !important;
     }
-}
-
-  /* スマホ対応 */
-  @media (max-width: 800px) {
-    .profile-container { flex-direction: column; align-items: flex-start; }
-    .profile-name { font-size: 5rem !important; }
-    .profile-icon { width: 200px; height: 200px; }
+    .hero-bio {
+      font-size: 1.5rem !important;
+    }
   }
 
+  .home-nocffie-band {
+    isolation: isolate;
+    min-height: 100vh;
+    min-height: 100svh;
+    background-image: url('/assets/img/nocffie-header02.png');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    text-decoration-color: #ffffff !important;
+  }
 
+  .home-nocffie-band::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 0;
+    pointer-events: none;
+  }
 
+  @media (max-width: 860px) {
+    .home-front-band::before {
+      background-attachment: scroll;
+    }
 
-/* 1. 演出用の影を「全要素の頂点」に持っていく */
-#iris-in {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 500vmax var(--bg-color);
-  /* z-indexを極端に大きくしてヘッダーを封じ込める */
-  z-index: 9999999 !important; 
-  pointer-events: none;
-  transform: translate(-50%, -50%) scale(0);
-  transition: transform 1.2s cubic-bezier(0.85, 0, 0.15, 1);
-}
+    .profile-name {
+      font-size: clamp(3.75rem, 22vw, 5.5rem) !important;
+      line-height: 0.9 !important;
+    }
+    .hero-bio-wrap {
+      display: inline-grid;
+      min-width: min(320px, 92vw);
+      max-width: calc(100vw - 2.5rem);
+    }
 
-/* 2. ヘッダーを含むすべてのコンテンツを、最初は「完全に透明」にする */
-body > *:not([id^="iris-"]) {
-  opacity: 0 !important;
-  transition: opacity 0.8s ease-out;
-}
+    .hero-bio-content {
+      padding: 1.45rem 1.7rem 1.45rem 1.55rem;
+      gap: 0.85rem;
+    }
 
-/* 3. 穴が開き始めたら、フワッと表示する */
-body.is-opening > *:not([id^="iris-"]) {
-  opacity: 1 !important;
-}
-
-/* 4. ヘッダーが突き抜けないように念のためz-indexを下げる */
-.site-header {
-  z-index: 100 !important;
-}
-
-/* 実行時：穴を全開にする */
-body.is-opening #iris-in {
-  /* visibility: visible; ← これも不要 */
-  transform: translate(-50%, -50%) scale(500);
-}
-
-/* --- アウト（退場）：板が広がる演出 --- */
-#iris-out {
-  position: fixed;
-  top: 50%; left: 50%;
-  width: 150vmax; height: 150vmax;
-  background-color: var(--bg-color);
-  border-radius: 50%;
-  z-index: 100001;
-  pointer-events: none;
-  transform: translate(-50%, -50%) scale(0);
-  transition: transform 0.8s cubic-bezier(0.85, 0, 0.15, 1);
-}
-
-body.is-exiting #iris-out {
-  transform: translate(-50%, -50%) scale(1.2) !important;
-}
-
-/* =========================================
-   ★追加：コンテンツの中身をフェードインさせる設定
-   ========================================= */
-/* 演出用パーツ(#iris-...)以外の、body直下のすべての要素を対象にする */
-body > *:not([id^="iris-"]) {
-  opacity: 0; /* 最初は透明にして隠す */
-  transition: opacity 0.8s ease-out; /* フワッと表示させる */
-}
-
-/* アイリスが開くと同時に、中身も不透明（見える状態）にする */
-body.is-opening > *:not([id^="iris-"]) {
-  opacity: 1;
-  transition-delay: 0.2s; /* アイリスが少し開いてから表示開始する時差演出 */
-}
+    .hero-bio {
+      font-size: clamp(0.95rem, 2.6vw, 1.15rem) !important;
+    }
+  }
 </style>
 
-
-<script>
-  (function() {
-    if (localStorage.getItem('theme') === 'dark') {
-      document.documentElement.classList.add('dark-mode');
-    }
-  })();
-</script>
-
-<button id="mode-toggle">🌙 Dark Mode</button>
-
-<script>
-  const btn = document.getElementById('mode-toggle');
-  const body = document.body;
-  const html = document.documentElement;
-
-  if (localStorage.getItem('theme') === 'dark') {
-    html.classList.add('dark-mode');
-    body.classList.add('dark-mode');
-    btn.textContent = '☀️ Light Mode';
-  }
-
-  btn.addEventListener('click', () => {
-    body.classList.add('mode-transition');
-    const isDark = html.classList.toggle('dark-mode');
-    body.classList.toggle('dark-mode');
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    btn.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
-    setTimeout(() => {
-      body.classList.remove('mode-transition');
-    }, 500);
-  });
-
-
-
-
-function startIris() {
-  document.body.classList.remove('is-opening', 'is-exiting');
-  // ブラウザの描画を待つために少し遅らせる
-  requestAnimationFrame(() => {
-    setTimeout(() => {
-      document.body.classList.add('is-opening');
-    }, 50);
-  });
-}
-
-// ページ表示時に必ず実行
-window.addEventListener('pageshow', startIris);
-
-// リンククリック時
-document.querySelectorAll('a').forEach(link => {
-  link.addEventListener('click', (e) => {
-    const href = link.getAttribute('href');
-    if (!href || href.startsWith('#') || href.includes('mailto:') || link.target === "_blank") return;
-    
-    e.preventDefault();
-    document.body.classList.add('is-exiting');
-    setTimeout(() => { window.location.href = href; }, 800);
-  });
-});
-</script>
+{% include iris.html %}
 
 <!-- NEWS_START -->
+{% include news-section.html %}
+<!-- NEWS_END -->
 
-<div class="news-section-wrapper">
-  <h2 class="section-title">NEWS</h2>
-  <div class="news-container-outer">
-    <button class="news-nav-btn prev" onclick="scrollNews(-1)" id="news-prev-btn">&#10094;</button>
-    <div class="news-scroll-container" id="news-scroll-container">
-      <div class="news-card" onclick="openNewsModal('news_1769852051678')" data-url="https://kakuly.fanbox.cc/posts/11132781" style="background-image: url('/assets/img/snowflaking_cover.png'); background-size: cover; background-position: center; color: white; text-shadow: 0 0 5px rgba(0,0,0,0.8);">
-        <div class="news-card-date">2026-01-31</div>
-        <div class="news-card-title">pixiv fanboxにて有料記事を公開しました</div>
-        <div class="news-card-content-hidden" id="news-content-news_1769852051678" style="display:none;">先日公開したEP「snowflaking」の裏話や歌詞について記事を書きました</div>
+</div>
+
+<div class="home-nocffie-band home-full-bleed" aria-label="nocffie">
+  <div class="custom-section nocffie-hero intro-hero" id="nocffie-hero">
+    <div class="hero-inner hero-stage">
+      <div class="hero-logo-slot">
+        <button type="button" class="profile-name nocffie-logo" id="nocffie-logo" aria-expanded="false" aria-controls="nocffie-card">
+          nocffie
+        </button>
+      </div>
+
+      <div class="hero-card" id="nocffie-card" hidden>
+        <div class="hero-bio-wrap">
+          <div class="hero-icon" aria-hidden="true">
+            <img src="/assets/img/nocffie-icon.png" class="profile-icon" alt="">
+          </div>
+          <div class="hero-bio-content">
+            <p class="hero-bio">
+              <span class="hero-bio-line hero-bio-name">nocffie (ノクフィー)</span>
+              <span class="hero-bio-line">Kakuly(composer)とtato(vocal)からなるduo音楽ユニット。</span>
+              <span class="hero-bio-line">2026年3月から活動を開始。</span>
+              <span class="hero-bio-line">貴方の人生に寄り添えるように、ぬいぐるみのような温かい音楽を作ります。</span>
+            </p>
+
+            <div class="sns-links">
+              <a href="https://soundcloud.com/nocffie" target="_blank" rel="noopener" class="sns-link" aria-label="SoundCloud">
+                <img src="/assets/img/icon-soundcloud.svg" alt="" class="sns-icon sns-icon-soundcloud" width="28" height="28">
+              </a>
+              <a href="https://x.com/nocffie" target="_blank" rel="noopener" class="sns-link" aria-label="X">
+                <svg class="sns-icon sns-icon-x" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              </a>
+              <a href="https://www.youtube.com/@nocffie" target="_blank" rel="noopener" class="sns-link" aria-label="YouTube">
+                <img src="/assets/img/icon-youtube.svg" alt="" class="sns-icon sns-icon-youtube" width="28" height="28">
+              </a>
+            </div>
+
+            <div class="hero-contact">
+              <h2>CONTACT</h2>
+              <p><a href="mailto:nocffie@gmail.com">nocffie@gmail.com</a></p>
+              <p><a href="mailto:kakuly.work@gmail.com">kakuly.work@gmail.com</a></p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-    <button class="news-nav-btn next" onclick="scrollNews(1)" id="news-next-btn">&#10095;</button>
   </div>
 </div>
-
-<div id="news-modal" class="modal">
-  <div class="modal-content">
-    <span class="close-modal" onclick="closeNewsModal()">&times;</span>
-    <div id="modal-date" class="modal-date"></div>
-    <h2 id="modal-title" class="modal-title"></h2>
-    <div id="modal-body" class="modal-body"></div>
-    <div id="modal-link-container" style="margin-top: 20px; text-align: right;">
-      <a id="modal-link" href="#" target="_blank" style="font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--text-color); text-decoration: none; border: 1px solid var(--text-color); padding: 8px 15px; border-radius: 20px; transition: all 0.3s ease;">LINK &rarr;</a>
-    </div>
-  </div>
-</div>
-
-<style>
-.news-section-wrapper { margin: 40px 0; position: relative; z-index: 10; }
-.news-section-wrapper .section-title { font-family: 'Montserrat', sans-serif; font-size: 1.8rem; margin-bottom: 20px; letter-spacing: -0.05em; }
-.news-container-outer { position: relative; display: flex; align-items: center; }
-.news-scroll-container { 
-  display: flex; 
-  overflow-x: auto; 
-  gap: 20px; 
-  padding: 20px 5px;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  scroll-behavior: smooth;
-  width: 100%;
-}
-.news-scroll-container::-webkit-scrollbar { display: none; }
-
-.news-card { 
-  flex: 0 0 280px; 
-  background: var(--bg-color); 
-  border: 1px solid var(--text-color); 
-  border-radius: 15px; 
-  padding: 20px; 
-  cursor: pointer; 
-  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-  color: var(--text-color);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-  position: relative; /* 背景画像用 */
-  overflow: hidden; /* 背景画像用 */
-}
-.news-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.3); /* テキストを見やすくするためのオーバーレイ */
-    z-index: 1;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-.news-card[style*="background-image"] {
-    background-color: transparent !important;
-    border-color: transparent !important;
-}
-.news-card[style*="background-image"] > * {
-    position: relative;
-    z-index: 2;
-}
-.news-card[style*="background-image"]:hover::before {
-    opacity: 0.5;
-}
-.news-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
-.news-card-date { font-family: 'Montserrat', sans-serif; font-size: 0.75rem; opacity: 0.7; margin-bottom: 8px; }
-.news-card-title { font-size: 1rem; font-weight: 700; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-
-.news-nav-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: var(--bg-color);
-  color: var(--text-color);
-  border: 1px solid var(--text-color);
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  cursor: pointer;
-  z-index: 11;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  opacity: 0;
-  pointer-events: none;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
-.news-container-outer:hover .news-nav-btn.visible { opacity: 1; pointer-events: auto; }
-.news-nav-btn.prev { left: -20px; }
-.news-nav-btn.next { right: -20px; }
-.news-nav-btn:hover { background: var(--text-color); color: var(--bg-color); }
-
-.modal { display: none; position: fixed; z-index: 100001; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8); backdrop-filter: blur(10px); }
-.modal-content { background-color: var(--bg-color); margin: 10% auto; padding: 40px; border-radius: 20px; width: 85%; max-width: 600px; position: relative; color: var(--text-color); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
-.close-modal { color: var(--text-color); float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
-.modal-date { font-family: 'Montserrat', sans-serif; font-size: 0.9rem; opacity: 0.5; margin-bottom: 10px; }
-.modal-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 20px; line-height: 1.3; }
-.modal-body { font-size: 1rem; line-height: 1.8; }
-</style>
-
-<script>
-function scrollNews(direction) {
-  const container = document.getElementById('news-scroll-container');
-  const scrollAmount = 300 * direction;
-  container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-}
-
-function updateNewsNav() {
-  const container = document.getElementById('news-scroll-container');
-  const prevBtn = document.getElementById('news-prev-btn');
-  const nextBtn = document.getElementById('news-next-btn');
-  if (!container || !prevBtn || !nextBtn) return;
-  
-  const isScrollable = container.scrollWidth > container.clientWidth;
-  if (isScrollable) {
-    prevBtn.classList.toggle('visible', container.scrollLeft > 10);
-    nextBtn.classList.toggle('visible', container.scrollLeft < (container.scrollWidth - container.clientWidth - 10));
-  } else {
-    prevBtn.classList.remove('visible');
-    nextBtn.classList.remove('visible');
-  }
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  const container = document.getElementById('news-scroll-container');
-  if (container) {
-    container.addEventListener('scroll', updateNewsNav);
-    window.addEventListener('resize', updateNewsNav);
-    setTimeout(updateNewsNav, 500);
-  }
-});
-
-function openNewsModal(id) {
-  const card = document.querySelector(`.news-card[onclick="openNewsModal('${id}')"]`);
-  const contentElement = document.getElementById(`news-content-${id}`);
-  
-  const title = card.querySelector('.news-card-title').innerText;
-  const date = card.querySelector('.news-card-date').innerText;
-  const content = contentElement.innerHTML;
-  const url = card.getAttribute('data-url'); // URLを取得
-  
-  document.getElementById('modal-title').innerText = title;
-  document.getElementById('modal-date').innerText = date;
-  document.getElementById('modal-body').innerHTML = content;
-  
-  const linkContainer = document.getElementById('modal-link-container');
-  const linkElement = document.getElementById('modal-link');
-  
-  if (url) {
-    linkElement.href = url;
-    linkContainer.style.display = 'block'; // リンクを表示
-  } else {
-    linkContainer.style.display = 'none'; // リンクを非表示
-  }
-  
-  document.getElementById('news-modal').style.display = "block";
-  document.body.style.overflow = "hidden";
-}
-function closeNewsModal() {
-  document.getElementById('news-modal').style.display = "none";
-  document.body.style.overflow = "auto";
-}
-window.onclick = function(event) {
-  if (event.target == document.getElementById('news-modal')) closeNewsModal();
-}
-</script>
-
-<!-- NEWS_END -->
 
 <hr style="width: 50%; margin: 40px auto; border-top: 1px solid var(--text-color); opacity: 0.3;">
 

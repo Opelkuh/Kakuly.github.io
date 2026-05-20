@@ -3,11 +3,14 @@ on:
   push:
     paths:
       - 'update_works.py'
+      - 'sync_fanbox_news.py'
+      - 'fanbox_sync.json'
       - 'known_works.json'
       - 'manual_works.json'
       - 'manual_release.json'
-      - 'news.json'
+      - '_data/news.json'
       - 'index.md'
+      - '_includes/news-section.html'
   schedule:
     - cron: '0 15 * * *'
   workflow_dispatch:
@@ -26,6 +29,12 @@ jobs:
           python-version: '3.x'
       - name: Install dependencies
         run: pip install requests google-generativeai
+      - name: Sync FANBOX to NEWS
+        env:
+          FANBOXSESSID: ${{ secrets.FANBOXSESSID }}
+          FANBOX_RSS_URL: ${{ secrets.FANBOX_RSS_URL }}
+        run: python sync_fanbox_news.py
+        continue-on-error: true
       - name: Run script
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -36,12 +45,10 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           
-          # 生成されたファイルとキャッシュをadd
-          git add works.md release.md index.md known_works.json
+          git add works.md release.md known_works.json _data/news.json
           
-          # 変更がある場合のみコミット
           if ! git diff --cached --exit-code --quiet; then
-            git commit -m "Auto update works.md, release.md and cache"
+            git commit -m "Auto update works and news from FANBOX"
             git pull --rebase origin main
             git push origin main
           fi
