@@ -921,11 +921,13 @@ document.addEventListener('DOMContentLoaded', () => {
     return parts.join(' ').replace(/\s+/g, ' ').trim().toLowerCase();
   }
 
-  grid.querySelectorAll('.release-bundle').forEach(function (bundle) {
-    (bundle.dataset.tags || '').split(',').filter(function (t) { return t; }).forEach(function (t) {
-      tags.add(t);
+  if (releaseArtistFilter) {
+    grid.querySelectorAll('.release-bundle').forEach(function (bundle) {
+      (bundle.dataset.tags || '').split(',').filter(function (t) { return t; }).forEach(function (t) {
+        tags.add(t);
+      });
     });
-  });
+  }
 
   items.forEach(item => {
     const artistData = item.dataset.artist || "Unknown";

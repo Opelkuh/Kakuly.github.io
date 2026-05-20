@@ -797,8 +797,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (typeof startIris === 'function') startIris();
   const grid = document.getElementById('video-grid');
   if (!grid) return;
-  const items = Array.from(grid.querySelectorAll('.video-item'));
   if (typeof initWorksGrid === 'function') initWorksGrid();
+
+  const items = Array.from(grid.querySelectorAll('.video-item')).filter(function (item) {
+    return !item.closest('.release-bundle-tracks');
+  });
   const artistFilter = document.getElementById('artist-filter');
   const tagFilter = document.getElementById('tag-filter');
   const searchInput = document.getElementById('video-search');
@@ -822,6 +825,14 @@ document.addEventListener('DOMContentLoaded', () => {
       item.textContent || ''
     ];
     return parts.join(' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
+  if (releaseArtistFilter) {
+    grid.querySelectorAll('.release-bundle').forEach(function (bundle) {
+      (bundle.dataset.tags || '').split(',').filter(function (t) { return t; }).forEach(function (t) {
+        tags.add(t);
+      });
+    });
   }
 
   items.forEach(item => {
@@ -881,5 +892,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (typeof updateReleaseYearMarkers === 'function') updateReleaseYearMarkers();
   }
+
+  apply();
 });
 </script>
