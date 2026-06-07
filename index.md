@@ -795,8 +795,6 @@ title: Home
   }
 </style>
 
-{% include iris.html %}
-
 <!-- NEWS_START -->
 {% include news-section.html %}
 <!-- NEWS_END -->

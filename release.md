@@ -877,7 +877,6 @@ permalink: /release/
 
 {% include video-grid-styles.html %}
 {% include release-scatter.html %}
-{% include iris.html %}
 
 <script>
 function handleImageError(img, videoId) {
@@ -887,7 +886,6 @@ function handleImageError(img, videoId) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  if (typeof startIris === 'function') startIris();
   const grid = document.getElementById('video-grid');
   if (!grid) return;
   if (typeof initReleaseScatter === 'function') initReleaseScatter();

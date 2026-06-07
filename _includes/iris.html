@@ -1,7 +1,24 @@
-<div id="iris-in"></div><div id="iris-out"></div>
-
 <style>
-#iris-in {
+@keyframes iris1 {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(500);
+  }
+}
+
+@keyframes iris2 {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(500);
+  }
+}
+
+body::before {
+  content: '';
   position: fixed;
   top: 50%;
   left: 50%;
@@ -11,51 +28,33 @@
   box-shadow: 0 0 0 500vmax var(--bg-color);
   z-index: 100000;
   pointer-events: none;
-  transform: translate(-50%, -50%) scale(0);
-  transition: transform 1.2s cubic-bezier(0.85, 0, 0.15, 1);
+  transform: scale(500);
+  animation: 1.2s cubic-bezier(0.85, 0, 0.15, 1) 1 iris1;
 }
-body.is-opening #iris-in { transform: translate(-50%, -50%) scale(500); }
-#iris-out {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--bg-color);
-  z-index: 100000;
-  pointer-events: none;
-  transform: translate(-50%, -50%) scale(0);
-  transition: transform 0.8s cubic-bezier(0.85, 0, 0.15, 1);
-}
-body.is-exiting #iris-out { transform: translate(-50%, -50%) scale(500) !important; }
-</style>
 
-<noscript>
-<style>
-  body > *:not([id^="iris-"]) { opacity: 1 !important; }
-  #iris-in, #iris-out { display: none !important; }
+body.is-exiting:before {
+  box-shadow: none;
+  background: var(--bg-color);
+  animation-name: iris2;
+  animation-duration: 0.8s;
+}
 </style>
-</noscript>
 
 <script>
-function startIris() {
-  document.body.classList.remove('is-exiting');
-  document.body.classList.add('is-opening');
+function startExitAnimation() {
+  document.body.classList.add('is-exiting');
 }
-document.addEventListener('DOMContentLoaded', function() {
-  startIris();
-});
-window.addEventListener('pageshow', function() {
-  startIris();
-});
-document.querySelectorAll('a').forEach(function(link) {
-  link.addEventListener('click', function(e) {
-    var href = link.getAttribute('href');
-    if (!href || href.startsWith('#') || href.includes('mailto:') || link.target === '_blank') return;
-    e.preventDefault();
-    document.body.classList.add('is-exiting');
-    setTimeout(function() { window.location.href = href; }, 700);
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      if (!href || href.startsWith('#') || href.includes('mailto:') || link.target === '_blank') return;
+      
+      e.preventDefault();
+      startExitAnimation();
+      setTimeout(function() { window.location.href = href; }, 700);
+    });
   });
 });
 </script>

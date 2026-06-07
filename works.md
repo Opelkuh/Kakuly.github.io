@@ -799,7 +799,6 @@ permalink: /works/
 
 {% include video-grid-styles.html %}
 {% include works-grid.html %}
-{% include iris.html %}
 
 <script>
 function handleImageError(img, videoId) {

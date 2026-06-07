@@ -632,7 +632,6 @@ def generate_page_content(title, works_data, permalink, show_artist, release_art
         content += '{% include release-scatter.html %}\n'
     else:
         content += '{% include works-grid.html %}\n'
-    content += '{% include iris.html %}\n'
     content += page_filter_script(release_artist_filter)
     return content
 
@@ -656,7 +655,6 @@ function handleImageError(img, videoId) {{
 }}
 
 document.addEventListener('DOMContentLoaded', () => {{
-  if (typeof startIris === 'function') startIris();
   const grid = document.getElementById('video-grid');
   if (!grid) return;
   if (typeof {scatter_init_fn} === 'function') {scatter_init_fn}();
@@ -769,7 +767,6 @@ def page_includes_footer(release_artist_filter=False):
     footer = '\n{% include video-grid-styles.html %}\n'
     if release_artist_filter:
         footer += '{% include release-scatter.html %}\n'
-    footer += '{% include iris.html %}\n'
     footer += page_filter_script(release_artist_filter)
     return footer
 
