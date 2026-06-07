@@ -48,6 +48,8 @@ function startExitAnimation() {
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+
       const href = link.getAttribute('href');
       if (!href || href.startsWith('#') || href.includes('mailto:') || link.target === '_blank') return;
       
