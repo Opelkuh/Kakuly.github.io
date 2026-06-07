@@ -19,6 +19,21 @@ permalink: /works/
 <div class="works-canvas">
 <div class="video-grid works-scatter" id="video-grid">
 
+<div class="video-item size-min" data-tags="Arrangement,Lyrics,Mastering,Music" data-artist="あばらや" data-release-date="2026-06-07">
+  <a href="https://www.youtube.com/watch?v=bXE7h4AwMao" target="_blank" class="video-link">
+    <img src="https://i.ytimg.com/vi/bXE7h4AwMao/maxresdefault.jpg" data-video-id="bXE7h4AwMao" data-error-attempt="0" alt="れ！/ 重音テト×あばらや" class="video-thumbnail" loading="lazy" onerror="handleImageError(this, 'bXE7h4AwMao')">
+  </a>
+  <h3 class='video-title'>れ！/ 重音テト×あばらや</h3>
+  <p class='video-artist'>あばらや</p>
+  <p style='font-size:0.7rem; opacity:0.5; margin: 4px 0;'>2026-06-07</p>
+  <div class="tag-container">
+    <span class="work-tag">Arrangement</span>
+    <span class="work-tag">Lyrics</span>
+    <span class="work-tag">Mastering</span>
+    <span class="work-tag">Music</span>
+  </div>
+</div>
+
 <div class="video-item size-min" data-tags="Mixing" data-artist="☾*のんです / Nondesu" data-release-date="2026-05-17">
   <a href="https://www.youtube.com/watch?v=NYzgSVD5ewQ" target="_blank" class="video-link">
     <img src="https://i.ytimg.com/vi/NYzgSVD5ewQ/maxresdefault.jpg" data-video-id="NYzgSVD5ewQ" data-error-attempt="0" alt="【女の子6人で】「でぃすこみゅーたんと！」歌ってみた!!♡（CUTIE STREET × ナユタン星人）" class="video-thumbnail" loading="lazy" onerror="handleImageError(this, 'NYzgSVD5ewQ')">
